@@ -32,7 +32,7 @@ spec:
                     app: lubanpng
       containers:
         - name: server
-          image: registry.opus.wizthink.cn:5000/lubanpng/server@sha256:186d7a50914c0840411fda379f2910999bfdaa3a93130eb89e58d8e227549287
+          image: registry.opus.wizthink.cn:5000/lubanpng/server@sha256:65ac7e69104bab42ccdc47606ca866576b79f9cd54d1bf1a292236c006f1830d
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
