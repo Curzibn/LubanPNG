@@ -516,10 +516,6 @@ pub mod compression {
         CompressionDetail::external("OxiPNG优化失败", "OxiPNG optimization failed", detail)
     }
 
-    pub fn image_create() -> CompressionDetail {
-        CompressionDetail::new("创建图像失败", "Failed to create the image")
-    }
-
     pub fn ssim_size_mismatch() -> CompressionDetail {
         CompressionDetail::new("图像尺寸不匹配", "Image dimensions do not match")
     }
@@ -534,6 +530,10 @@ pub mod compression {
 
     pub fn quantize_set_quality(detail: impl std::fmt::Display) -> CompressionDetail {
         CompressionDetail::external("设置质量失败", "Failed to set the quality range", detail)
+    }
+
+    pub fn quantize_set_speed(detail: impl std::fmt::Display) -> CompressionDetail {
+        CompressionDetail::external("设置速度档位失败", "Failed to set the speed level", detail)
     }
 
     pub fn quantize_set_colors(detail: impl std::fmt::Display) -> CompressionDetail {
@@ -733,11 +733,11 @@ mod tests {
             compression::jpeg_encode("error"),
             compression::jpeg_panic(),
             compression::oxipng_optimize("error"),
-            compression::image_create(),
             compression::ssim_size_mismatch(),
             compression::quantize_no_frames(),
             compression::quantize_size_mismatch(),
             compression::quantize_set_quality("error"),
+            compression::quantize_set_speed("error"),
             compression::quantize_set_colors("error"),
             compression::quantize_create_image("error"),
             compression::quantize_run("error"),

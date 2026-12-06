@@ -54,23 +54,18 @@ pub fn convert_image(
             let decision = decide_compression_strategy(
                 None,
                 &config.jpeg_smart,
-                config.imagequant.min_quality,
-                config.imagequant.max_quality,
+                config.jpeg_smart.min_quality,
+                config.jpeg_smart.max_quality,
             );
             encode_jpeg_smart(
                 &rgb,
                 decision.target_quality,
                 &config.jpeg_smart,
-                config.imagequant.max_quality,
+                config.jpeg_smart.max_quality,
             )?
         }
-        OutputFormat::Png => encode_png_smart(
-            decoded,
-            &config.png_smart,
-            config.imagequant.min_quality,
-            config.imagequant.max_quality,
-        )
-        .map_err(|e| AppError::compression(compression::png_encode(e)))?,
+        OutputFormat::Png => encode_png_smart(decoded, &config.png_smart, &config.imagequant)
+            .map_err(|e| AppError::compression(compression::png_encode(e)))?,
         OutputFormat::WebP => encode_webp_smart(&decoded.to_rgba8(), &config.webp_smart)?,
         OutputFormat::Avif => encode_avif_smart(&decoded.to_rgba8(), &config.avif_smart)?,
     };

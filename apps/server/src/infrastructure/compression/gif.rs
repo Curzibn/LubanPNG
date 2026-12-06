@@ -4,7 +4,7 @@ use crate::error::{AppError, AppResult};
 use crate::i18n::compression;
 use crate::infrastructure::compression::apng::frame_delay_millis;
 use crate::infrastructure::compression::probe;
-use crate::infrastructure::compression::quantize::quantize_frames;
+use crate::infrastructure::compression::quantize::{quantize_frames, QuantizeOptions};
 use crate::infrastructure::compression::CompressionStrategy;
 use async_trait::async_trait;
 use image::codecs::gif::GifDecoder;
@@ -219,11 +219,14 @@ pub fn compress_gif(input: &[u8], config: &AppConfig) -> AppResult<Vec<u8>> {
     let reserve_transparent = animated && !transparent_source;
     let mut quantized = quantize_frames(
         &buffers,
-        config.imagequant.min_quality,
-        config.imagequant.max_quality,
-        if animated { 0.0 } else { 1.0 },
-        if reserve_transparent { 255 } else { 256 },
-        transparent_source,
+        QuantizeOptions {
+            min_quality: config.imagequant.min_quality,
+            max_quality: config.imagequant.max_quality,
+            speed: config.imagequant.speed,
+            dithering: if animated { 0.0 } else { 1.0 },
+            max_colors: if reserve_transparent { 255 } else { 256 },
+            last_index_transparent: transparent_source,
+        },
     )
     .map_err(|e| AppError::compression(compression::gif_quantize(e)))?;
     let mut palette = std::mem::take(&mut quantized.palette);

@@ -22,8 +22,8 @@ impl CompressionStrategy for JpegCompressionStrategy {
         let decision = decide_compression_strategy(
             estimated_quality,
             &config.jpeg_smart,
-            config.imagequant.min_quality,
-            config.imagequant.max_quality,
+            config.jpeg_smart.min_quality,
+            config.jpeg_smart.max_quality,
         );
 
         if !decision.should_compress {
@@ -35,7 +35,7 @@ impl CompressionStrategy for JpegCompressionStrategy {
             &rgb,
             decision.target_quality,
             &config.jpeg_smart,
-            config.imagequant.max_quality,
+            config.jpeg_smart.max_quality,
         )?;
         Ok(CompressionResult::new(data, ImageFormat::Jpeg))
     }

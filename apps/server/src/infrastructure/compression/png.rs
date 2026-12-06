@@ -18,13 +18,7 @@ impl CompressionStrategy for PngCompressionStrategy {
             return Ok(CompressionResult::new(data, ImageFormat::Png));
         }
         let img = image::load_from_memory(input)?;
-        let data = compress_png_smart(
-            img,
-            input.to_vec(),
-            &config.png_smart,
-            config.imagequant.min_quality,
-            config.imagequant.max_quality,
-        )?;
+        let data = compress_png_smart(img, input.to_vec(), &config.png_smart, &config.imagequant)?;
         Ok(CompressionResult::new(data, ImageFormat::Png))
     }
 }

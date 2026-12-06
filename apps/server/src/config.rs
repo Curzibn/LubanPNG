@@ -45,13 +45,15 @@ impl Default for ServerConfig {
 pub struct ImageQuantConfig {
     pub min_quality: u8,
     pub max_quality: u8,
+    pub speed: u8,
 }
 
 impl Default for ImageQuantConfig {
     fn default() -> Self {
         Self {
-            min_quality: 70,
+            min_quality: 0,
             max_quality: 100,
+            speed: 1,
         }
     }
 }
@@ -60,6 +62,8 @@ impl Default for ImageQuantConfig {
 #[serde(default)]
 pub struct JpegSmartConfig {
     pub enabled: bool,
+    pub min_quality: u8,
+    pub max_quality: u8,
     pub skip_low_quality_threshold: u8,
     pub safe_compress_threshold: u8,
     pub min_ssim_score: Option<f64>,
@@ -70,6 +74,8 @@ impl Default for JpegSmartConfig {
     fn default() -> Self {
         Self {
             enabled: true,
+            min_quality: 70,
+            max_quality: 100,
             skip_low_quality_threshold: 70,
             safe_compress_threshold: 85,
             min_ssim_score: Some(0.90),
@@ -358,5 +364,15 @@ mod tests {
         assert_eq!(config.web.google_site_verification, "tok-google");
         assert_eq!(config.web.baidu_site_verification, "tok-baidu");
         assert_eq!(config.web.bing_site_verification, "");
+    }
+
+    #[test]
+    fn compression_quality_defaults_are_decoupled() {
+        let config = AppConfig::default();
+        assert_eq!(config.imagequant.min_quality, 0);
+        assert_eq!(config.imagequant.max_quality, 100);
+        assert_eq!(config.imagequant.speed, 1);
+        assert_eq!(config.jpeg_smart.min_quality, 70);
+        assert_eq!(config.jpeg_smart.max_quality, 100);
     }
 }
