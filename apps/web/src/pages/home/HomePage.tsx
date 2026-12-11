@@ -34,7 +34,7 @@ const Hero = () => {
         <br className="sm:hidden" />
         <span className="text-brand-gradient">{t("home.title.accent")}</span>
       </h1>
-      <p className="max-w-lede text-ui text-pretty text-ink-secondary md:text-body">{t("home.subtitle")}</p>
+      <p className="max-w-board text-ui text-balance text-ink-secondary md:text-body">{t("home.subtitle")}</p>
     </section>
   )
 }

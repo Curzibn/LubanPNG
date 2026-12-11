@@ -52,6 +52,50 @@ const CreatedKeyPanel = ({ created }: { created: CreatedApiKey }) => {
   )
 }
 
+export const ApiKeyMobileCard = ({
+  apiKey,
+  revoking,
+  onRevoke,
+}: {
+  apiKey: ApiKey
+  revoking: boolean
+  onRevoke: (key: ApiKey) => void
+}) => {
+  const { locale, t } = useI18n()
+  return (
+    <li className="flex flex-col gap-3 rounded-md border-thin border-border bg-surface-muted p-4">
+      <div className="flex flex-col gap-1.5">
+        <p className="break-words text-ui font-semibold text-ink">{apiKey.name}</p>
+        <code className="w-fit max-w-full break-all rounded-xs border-thin border-border-subtle bg-surface px-2 py-1 font-mono text-label-sm text-ink-secondary">
+          {maskedKey(apiKey.prefix, apiKey.suffix)}
+        </code>
+      </div>
+      <dl className="grid grid-cols-2 gap-3 text-label-sm">
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-ink-muted">{t("keys.col.created")}</dt>
+          <dd className="font-mono tabular-nums text-ink-secondary">{formatShortDate(apiKey.created_at, locale)}</dd>
+        </div>
+        <div className="flex flex-col gap-0.5">
+          <dt className="text-ink-muted">{t("keys.col.lastUsed")}</dt>
+          <dd className="font-mono tabular-nums text-ink-secondary">
+            {apiKey.last_used_at ? formatIsoRelative(apiKey.last_used_at, locale) : t("keys.never")}
+          </dd>
+        </div>
+      </dl>
+      <div className="border-t-thin border-border pt-2.5">
+        <button
+          type="button"
+          onClick={() => onRevoke(apiKey)}
+          disabled={revoking}
+          className="inline-flex min-h-control w-full cursor-pointer items-center justify-center rounded-sm border-thin border-danger-border bg-surface px-3.5 text-ui font-medium text-danger transition-colors hover:bg-danger-soft hover:text-danger-hover disabled:cursor-not-allowed disabled:opacity-disabled"
+        >
+          {revoking ? t("keys.revoking") : t("keys.revoke")}
+        </button>
+      </div>
+    </li>
+  )
+}
+
 export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
   const { locale, t } = useI18n()
   const [keys, setKeys] = useState<ApiKey[] | null>(null)
@@ -157,57 +201,83 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
         </form>
       )}
       {created && <CreatedKeyPanel created={created} />}
-      <Table label={t("keys.tableAria")}>
-        <thead>
-          <tr>
-            <Th>{t("keys.col.name")}</Th>
-            <Th>{t("keys.col.key")}</Th>
-            <Th>{t("keys.col.created")}</Th>
-            <Th>{t("keys.col.lastUsed")}</Th>
-            <Th>
-              <span className="sr-only">{t("keys.col.actions")}</span>
-            </Th>
-          </tr>
-        </thead>
-        <tbody>
-          {keys === null && !error && (
+      <div className="md:hidden">
+        {keys === null && !error && (
+          <p className="rounded-md border-thin border-border bg-surface-muted px-4 py-3.5 text-ui text-ink-secondary">
+            {t("keys.loading")}
+          </p>
+        )}
+        {keys !== null && keys.length === 0 && (
+          <p className="rounded-md border-thin border-border bg-surface-muted px-4 py-3.5 text-ui text-ink-secondary">
+            {t("keys.empty")}
+          </p>
+        )}
+        {keys !== null && keys.length > 0 && (
+          <ul aria-label={t("keys.tableAria")} className="flex flex-col gap-3">
+            {keys.map((key) => (
+              <ApiKeyMobileCard
+                key={key.id}
+                apiKey={key}
+                revoking={revoking === key.id}
+                onRevoke={(target) => void handleRevoke(target)}
+              />
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="hidden md:block">
+        <Table label={t("keys.tableAria")}>
+          <thead>
             <tr>
-              <Td colSpan={5} className="text-ink-secondary">
-                {t("keys.loading")}
-              </Td>
+              <Th>{t("keys.col.name")}</Th>
+              <Th>{t("keys.col.key")}</Th>
+              <Th>{t("keys.col.created")}</Th>
+              <Th>{t("keys.col.lastUsed")}</Th>
+              <Th>
+                <span className="sr-only">{t("keys.col.actions")}</span>
+              </Th>
             </tr>
-          )}
-          {keys !== null && keys.length === 0 && (
-            <tr>
-              <Td colSpan={5} className="text-ink-secondary">
-                {t("keys.empty")}
-              </Td>
-            </tr>
-          )}
-          {keys?.map((key) => (
-            <tr key={key.id}>
-              <Td className="whitespace-nowrap font-medium">{key.name}</Td>
-              <Td className="whitespace-nowrap font-mono text-ink-secondary">{maskedKey(key.prefix, key.suffix)}</Td>
-              <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
-                {formatShortDate(key.created_at, locale)}
-              </Td>
-              <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
-                {key.last_used_at ? formatIsoRelative(key.last_used_at, locale) : t("keys.never")}
-              </Td>
-              <Td className="text-right">
-                <button
-                  type="button"
-                  onClick={() => void handleRevoke(key)}
-                  disabled={revoking === key.id}
-                  className="cursor-pointer font-medium text-danger transition-colors hover:text-danger-hover disabled:opacity-disabled"
-                >
-                  {revoking === key.id ? t("keys.revoking") : t("keys.revoke")}
-                </button>
-              </Td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+          </thead>
+          <tbody>
+            {keys === null && !error && (
+              <tr>
+                <Td colSpan={5} className="text-ink-secondary">
+                  {t("keys.loading")}
+                </Td>
+              </tr>
+            )}
+            {keys !== null && keys.length === 0 && (
+              <tr>
+                <Td colSpan={5} className="text-ink-secondary">
+                  {t("keys.empty")}
+                </Td>
+              </tr>
+            )}
+            {keys?.map((key) => (
+              <tr key={key.id}>
+                <Td className="whitespace-nowrap font-medium">{key.name}</Td>
+                <Td className="whitespace-nowrap font-mono text-ink-secondary">{maskedKey(key.prefix, key.suffix)}</Td>
+                <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
+                  {formatShortDate(key.created_at, locale)}
+                </Td>
+                <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
+                  {key.last_used_at ? formatIsoRelative(key.last_used_at, locale) : t("keys.never")}
+                </Td>
+                <Td className="text-right">
+                  <button
+                    type="button"
+                    onClick={() => void handleRevoke(key)}
+                    disabled={revoking === key.id}
+                    className="cursor-pointer font-medium text-danger transition-colors hover:text-danger-hover disabled:opacity-disabled"
+                  >
+                    {revoking === key.id ? t("keys.revoking") : t("keys.revoke")}
+                  </button>
+                </Td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      </div>
       <div className="flex flex-col gap-1.5 text-label leading-relaxed text-ink-muted">
         <p>
           {t("keys.note1", {

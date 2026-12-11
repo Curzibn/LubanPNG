@@ -3,7 +3,7 @@ import { MemoryRouter } from "react-router"
 import { describe, expect, it } from "vitest"
 import type { TaskRecord } from "../../api/client.ts"
 import { I18nProvider } from "../../i18n/I18nProvider.tsx"
-import { TaskRow } from "./TasksCard.tsx"
+import { TaskMobileCard, TaskRow } from "./TasksCard.tsx"
 
 const task = (overrides: Partial<TaskRecord>): TaskRecord => ({
   task_id: "t1",
@@ -69,5 +69,74 @@ describe("TaskRow", () => {
     const html = renderRow(task({ original_size: 204800, compressed_size: 819200, no_gain: true }))
     expect(html).not.toContain("-0%")
     expect(html).toContain("未变小 · 未计次")
+  })
+})
+
+const renderMobileCard = (record: TaskRecord, path = "/dashboard"): string =>
+  renderToStaticMarkup(
+    <MemoryRouter initialEntries={[path]}>
+      <I18nProvider>
+        <ul>
+          <TaskMobileCard task={record} />
+        </ul>
+      </I18nProvider>
+    </MemoryRouter>,
+  )
+
+describe("TaskMobileCard", () => {
+  it("shows full filename, format conversion badge, sizes, savings pill and touch-sized download action", () => {
+    const html = renderMobileCard(
+      task({
+        original_name: "hero-banner-very-long-name.png",
+        target_format: "webp",
+        output_format: "webp",
+        original_size: 204800,
+        compressed_size: 61440,
+      }),
+    )
+    expect(html).toContain("hero-banner-very-long-name.png")
+    expect(html).toContain("→ WEBP")
+    expect(html).toContain("200 KB")
+    expect(html).toContain("60 KB")
+    expect(html).toContain("-70%")
+    expect(html).toContain("下载")
+    expect(html).toContain("min-h-control")
+    expect(html).not.toContain("truncate")
+  })
+
+  it("shows upscale badge and English labels on /en/dashboard", () => {
+    const html = renderMobileCard(
+      task({
+        kind: "upscale",
+        scale: "x4",
+        source: "api",
+        original_name: "avatar-logo.png",
+        original_size: 122880,
+        compressed_size: 655360,
+      }),
+      "/en/dashboard",
+    )
+    expect(html).toContain("avatar-logo.png")
+    expect(html).toContain("×4")
+    expect(html).toContain("120 KB")
+    expect(html).toContain("640 KB")
+    expect(html).toContain("API")
+    expect(html).toContain("Done")
+    expect(html).toContain("Download")
+  })
+
+  it("shows no-gain and expired states cleanly", () => {
+    const html = renderMobileCard(
+      task({
+        original_name: "icon-tiny.png",
+        original_size: 14336,
+        compressed_size: 14336,
+        no_gain: true,
+        downloadable: false,
+      }),
+    )
+    expect(html).toContain("未变小 · 未计次")
+    expect(html).toContain("已过期")
+    expect(html).not.toContain("-0%")
   })
 })
