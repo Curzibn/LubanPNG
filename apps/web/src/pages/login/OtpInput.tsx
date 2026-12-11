@@ -86,8 +86,12 @@ export const OtpInput = ({
               if (index !== activeIndex) focusBox(activeIndex)
             }}
             className={cx(
-              "h-control-xl w-full min-w-0 rounded-control border-frame bg-surface text-center font-mono text-otp font-semibold text-ink caret-transparent transition-colors disabled:opacity-disabled",
-              filled ? "border-ink" : active ? "border-vermilion" : "border-hairline",
+              "h-control-xl w-full min-w-0 rounded-sm border-frame text-center font-mono text-otp font-bold tabular-nums text-ink caret-transparent transition-colors focus:border-brand focus:shadow-focus focus:outline-none disabled:opacity-disabled",
+              filled
+                ? "border-brand bg-brand-soft"
+                : active
+                  ? "border-brand bg-surface"
+                  : "border-border-strong bg-surface",
             )}
           />
         )

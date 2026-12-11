@@ -10,9 +10,12 @@ export const QuotaCard = ({ me }: { me: Me }) => {
   const periodLabel = plan.period === "day" ? t("dash.quota.today") : t("dash.quota.month")
   const reset = formatResetTime(quota.resets_at, locale)
   return (
-    <section aria-label={periodLabel} className="flex flex-col gap-5 rounded-card border-thin border-hairline bg-surface p-5 md:p-7">
+    <section
+      aria-label={periodLabel}
+      className="flex flex-col gap-5 rounded-lg border-thin border-border bg-surface p-5 shadow-card md:p-6"
+    >
       <Eyebrow>{periodLabel}</Eyebrow>
-      <div className="flex items-center gap-5 md:gap-6">
+      <div className="flex flex-1 flex-row items-center gap-5 lg:flex-col lg:justify-center lg:text-center">
         <QuotaRing
           variant="card"
           remaining={quota.remaining}
@@ -20,9 +23,9 @@ export const QuotaCard = ({ me }: { me: Me }) => {
           label={t("dash.quota.ring", { remaining: quota.remaining, limit: quota.limit })}
           caption={t("dash.quota.caption", { limit: quota.limit })}
         />
-        <div className="flex flex-col gap-2 text-ui leading-relaxed">
-          <p>{t("dash.quota.used", { used: quota.used, remaining: quota.remaining })}</p>
-          {reset && <p className="text-ink-secondary">{t("dash.quota.reset", { time: reset })}</p>}
+        <div className="flex flex-col gap-1.5 text-ui leading-relaxed tabular-nums">
+          <p className="font-semibold text-ink">{t("dash.quota.used", { used: quota.used, remaining: quota.remaining })}</p>
+          {reset && <p className="text-label text-ink-muted">{t("dash.quota.reset", { time: reset })}</p>}
         </div>
       </div>
     </section>

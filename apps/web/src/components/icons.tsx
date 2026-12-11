@@ -26,10 +26,10 @@ const Svg = ({ className, label, strokeWidth, defaultStrokeWidth, children }: Sv
 )
 
 export const UploadTrayIcon = (props: IconProps) => (
-  <Svg defaultStrokeWidth={1.5} {...props}>
-    <path d="M12 3v11" />
-    <path d="M8 10l4 4 4-4" />
-    <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+  <Svg defaultStrokeWidth={2} {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <path d="M17 8l-5-5-5 5" />
+    <path d="M12 3v12" />
   </Svg>
 )
 
@@ -51,6 +51,13 @@ export const PlusIcon = (props: IconProps) => (
   <Svg defaultStrokeWidth={2.2} {...props}>
     <path d="M12 5v14" />
     <path d="M5 12h14" />
+  </Svg>
+)
+
+export const ArrowRightIcon = (props: IconProps) => (
+  <Svg defaultStrokeWidth={2} {...props}>
+    <path d="M5 12h14" />
+    <path d="M13 6l6 6-6 6" />
   </Svg>
 )
 

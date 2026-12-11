@@ -37,20 +37,32 @@ describe("renderTheme", () => {
     }
   })
 
-  it("emits border width, opacity, z-index and duration utilities bound to variables", () => {
+  it("emits border width, opacity, z-index, duration and optical surface utilities", () => {
     expect(css).toContain("@utility border-frame {\n  border-width: var(--border-width-frame);\n}")
     expect(css).toContain("@utility border-t-rule {\n  border-top-width: var(--border-width-rule);\n}")
     expect(css).toContain("@utility opacity-disabled {\n  opacity: var(--opacity-disabled);\n}")
     expect(css).toContain("@utility z-menu {\n  z-index: var(--z-index-menu);\n}")
     expect(css).toContain("@utility duration-fast {\n  transition-duration: var(--duration-fast);\n}")
+    expect(css).toContain("@utility bg-optics-grid {")
+    expect(css).toContain("@utility text-brand-gradient {")
+  })
+
+  it("keeps legacy serif and warm-paper tokens out of the generated theme", () => {
+    expect(css).not.toContain("ZCOOL")
+    expect(css).not.toContain("--color-paper:")
+    expect(css).not.toContain("--color-vermilion:")
+    expect(css).not.toContain("--color-jade:")
   })
 })
 
 describe("renderFavicon", () => {
-  it("paints the brand mark in vermilion on paper", () => {
+  it("paints the cross-language folded-pixel mark in the brand gradient", () => {
     const svg = renderFavicon()
-    expect(svg).toContain(`fill="${tokens.color.vermilion}"`)
-    expect(svg).toContain(`fill="${tokens.color.paper}"`)
-    expect(svg).toContain("鲁")
+    expect(svg).toContain(`stop-color="${tokens.color.brand}"`)
+    expect(svg).toContain(`stop-color="${tokens.color["brand-cyan"]}"`)
+    expect(svg).toContain(`fill="${tokens.color.surface}"`)
+    expect(svg).toContain(`stroke="${tokens.color.brand}"`)
+    expect(svg).not.toContain("鲁")
+    expect(svg).not.toContain("ZCOOL")
   })
 })

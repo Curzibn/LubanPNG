@@ -3,7 +3,7 @@
 
 @layer base {
   html {
-    background-color: var(--color-paper);
+    background-color: var(--color-canvas);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
   }
@@ -17,8 +17,22 @@
   }
 
   :focus-visible {
-    outline: var(--border-width-rule) solid var(--color-vermilion);
+    outline: var(--border-width-rule) solid var(--color-brand);
     outline-offset: --spacing(0.5);
+  }
+
+  tbody > tr:last-child > td {
+    border-bottom-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -39,7 +53,7 @@
 }
 
 @utility grid-result-row {
-  grid-template-columns: --spacing(14) minmax(0, 5fr) minmax(0, 4fr) minmax(0, 5fr) auto --spacing(11);
+  grid-template-columns: --spacing(10) minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr) auto --spacing(11);
   grid-template-areas: "thumb name sizes bars pill download";
 }
 

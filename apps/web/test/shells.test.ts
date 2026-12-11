@@ -184,7 +184,8 @@ describe("static shells", () => {
       expect(artifact.html).toContain('<div id="root"></div>')
       expect(artifact.html).toContain(`src="/src/main.tsx"`)
       expect(artifact.html).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />')
-      expect(artifact.html).toContain("fonts.googleapis.com/css2?family=IBM+Plex+Mono")
+      expect(artifact.html).toContain("fonts.googleapis.com/css2?family=Inter")
+      expect(artifact.html).not.toContain("ZCOOL")
     }
   })
 

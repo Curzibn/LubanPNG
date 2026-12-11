@@ -12,7 +12,7 @@ export const TextField = ({ label, error, className, id, ...rest }: TextFieldPro
   const errorId = `${inputId}-error`
   return (
     <div className={cx("flex flex-col gap-2", className)}>
-      <label htmlFor={inputId} className="text-label font-medium text-ink">
+      <label htmlFor={inputId} className="text-label font-semibold text-ink">
         {label}
       </label>
       <input
@@ -20,13 +20,13 @@ export const TextField = ({ label, error, className, id, ...rest }: TextFieldPro
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
         className={cx(
-          "h-control-lg w-full rounded-control border-frame bg-surface px-3.5 text-body text-ink transition-colors placeholder:text-ink-secondary disabled:opacity-disabled",
-          error ? "border-vermilion" : "border-ink",
+          "h-control-lg w-full rounded-sm border-thin bg-surface px-3.5 text-body text-ink transition-colors placeholder:text-ink-muted focus:border-brand focus:shadow-focus focus:outline-none disabled:opacity-disabled",
+          error ? "border-danger focus:border-danger" : "border-border-strong",
         )}
         {...rest}
       />
       {error && (
-        <p id={errorId} role="alert" className="text-label text-vermilion">
+        <p id={errorId} role="alert" className="text-label text-danger">
           {error}
         </p>
       )}

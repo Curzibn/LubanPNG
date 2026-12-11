@@ -10,7 +10,7 @@ import {
 } from "../../api/client.ts"
 import { Button } from "../../components/Button.tsx"
 import { Eyebrow } from "../../components/Eyebrow.tsx"
-import { CopyIcon, PlusIcon } from "../../components/icons.tsx"
+import { CheckIcon, CopyIcon, PlusIcon } from "../../components/icons.tsx"
 import { Notice } from "../../components/Notice.tsx"
 import { Table, Td, Th } from "../../components/Table.tsx"
 import { TextField } from "../../components/TextField.tsx"
@@ -31,18 +31,20 @@ const CreatedKeyPanel = ({ created }: { created: CreatedApiKey }) => {
   const { t } = useI18n()
   const [copied, setCopied] = useState(false)
   return (
-    <div className="flex flex-col gap-2 rounded-control border-frame border-vermilion bg-vermilion-soft p-4">
-      <p className="text-label font-medium text-ink">{t("keys.created", { name: created.name })}</p>
-      <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        <code className="min-w-0 flex-1 break-all font-mono text-ui text-ink">{created.key}</code>
+    <div className="flex flex-col gap-2.5 rounded-md border-frame border-brand bg-brand-soft p-4">
+      <p className="text-label font-semibold text-ink">{t("keys.created", { name: created.name })}</p>
+      <div className="flex flex-col gap-2.5 md:flex-row md:items-center">
+        <code className="min-w-0 flex-1 break-all rounded-xs bg-surface px-3 py-2 font-mono text-ui font-semibold text-ink">
+          {created.key}
+        </code>
         <Button
-          variant="outline"
-          size="xs"
+          variant="primary"
+          size="md"
           onClick={async () => {
             setCopied(await copyToClipboard(created.key))
           }}
         >
-          <CopyIcon className="size-3.5" />
+          {copied ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
           {copied ? t("keys.copied") : t("keys.copy")}
         </Button>
       </div>
@@ -108,10 +110,18 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
   }
 
   return (
-    <section aria-label={t("keys.aria")} className="flex flex-col gap-4.5 rounded-card border-thin border-hairline bg-surface p-5 md:p-7">
+    <section
+      aria-label={t("keys.aria")}
+      className="flex flex-col gap-4.5 rounded-lg border-thin border-border bg-surface p-5 shadow-card md:p-6"
+    >
       <div className="flex items-center justify-between gap-3">
         <Eyebrow>API KEY</Eyebrow>
-        <Button variant="ink" size="xs" onClick={() => setCreating(true)} disabled={creating || atLimit || keys === null}>
+        <Button
+          variant="ink"
+          size="responsive"
+          onClick={() => setCreating(true)}
+          disabled={creating || atLimit || keys === null}
+        >
           <PlusIcon className="size-3.5" />
           {t("keys.new")}
         </Button>
@@ -122,7 +132,10 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
         </Notice>
       )}
       {creating && (
-        <form onSubmit={handleCreate} className="flex flex-col gap-3 rounded-control border-thin border-hairline bg-panel p-4 md:flex-row md:items-end">
+        <form
+          onSubmit={handleCreate}
+          className="flex flex-col gap-3 rounded-md border-thin border-border bg-surface-subtle p-4 md:flex-row md:items-end"
+        >
           <TextField
             id="api-key-name"
             label={t("keys.name")}
@@ -134,10 +147,10 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
             className="flex-1"
           />
           <div className="flex gap-2">
-            <Button type="submit" variant="ink" size="xl" disabled={submitting || name.trim() === ""}>
+            <Button type="submit" variant="primary" size="lg" disabled={submitting || name.trim() === ""}>
               {submitting ? t("keys.creating") : t("keys.create")}
             </Button>
-            <Button variant="outline" size="xl" onClick={() => setCreating(false)} disabled={submitting}>
+            <Button variant="outline" size="lg" onClick={() => setCreating(false)} disabled={submitting}>
               {t("keys.cancel")}
             </Button>
           </div>
@@ -173,10 +186,12 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
           )}
           {keys?.map((key) => (
             <tr key={key.id}>
-              <Td className="whitespace-nowrap">{key.name}</Td>
+              <Td className="whitespace-nowrap font-medium">{key.name}</Td>
               <Td className="whitespace-nowrap font-mono text-ink-secondary">{maskedKey(key.prefix, key.suffix)}</Td>
-              <Td className="whitespace-nowrap font-mono text-ink-secondary">{formatShortDate(key.created_at, locale)}</Td>
-              <Td className="whitespace-nowrap font-mono text-ink-secondary">
+              <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
+                {formatShortDate(key.created_at, locale)}
+              </Td>
+              <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
                 {key.last_used_at ? formatIsoRelative(key.last_used_at, locale) : t("keys.never")}
               </Td>
               <Td className="text-right">
@@ -184,7 +199,7 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
                   type="button"
                   onClick={() => void handleRevoke(key)}
                   disabled={revoking === key.id}
-                  className="text-vermilion transition-colors hover:text-vermilion-hover disabled:opacity-disabled"
+                  className="cursor-pointer font-medium text-danger transition-colors hover:text-danger-hover disabled:opacity-disabled"
                 >
                   {revoking === key.id ? t("keys.revoking") : t("keys.revoke")}
                 </button>
@@ -193,7 +208,7 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
           ))}
         </tbody>
       </Table>
-      <div className="flex flex-col gap-1.5 text-label leading-relaxed text-ink-secondary">
+      <div className="flex flex-col gap-1.5 text-label leading-relaxed text-ink-muted">
         <p>
           {t("keys.note1", {
             plan: t(planLabelKeys[plan.id]),
@@ -201,7 +216,9 @@ export const ApiKeysCard = ({ plan }: { plan: Plan }) => {
           })}
         </p>
         <p>
-          {t("keys.note2.prefix")} <span className="font-mono text-ink">lubanpng login</span> {t("keys.note2.suffix")}
+          {t("keys.note2.prefix")}{" "}
+          <code className="rounded-xs bg-surface-subtle px-1.5 py-0.5 font-mono text-ink">lubanpng login</code>{" "}
+          {t("keys.note2.suffix")}
         </p>
       </div>
     </section>

@@ -21,7 +21,7 @@ const useScrollToDestination = () => {
 export const SiteLayout = () => {
   useScrollToDestination()
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <SiteHeader />
       <main className="flex flex-1 flex-col">
         <Outlet />

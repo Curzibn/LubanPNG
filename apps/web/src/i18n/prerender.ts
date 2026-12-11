@@ -15,7 +15,7 @@ import {
   uploadSample,
 } from "../lib/apiDocs.ts"
 import { CLI_INSTALL_COMMAND } from "../lib/cliRelease.ts"
-import { plans, pricingEntries, pricingFaqs, type PlanCard } from "../lib/pricingData.ts"
+import { plans, pricingCountingRules, pricingEntries, pricingFaqs, type PlanCard } from "../lib/pricingData.ts"
 import { GITHUB_URL } from "../lib/site.ts"
 import { localizedPath, type Locale } from "./locale.ts"
 import { SITE_ORIGIN, type PublicRouteId } from "./meta.ts"
@@ -33,13 +33,14 @@ const text = (dictionary: Messages, key: MessageKey): string => htmlEscape(dicti
 const mono = (value: string): string => `<span class="font-mono">${htmlEscape(value)}</span>`
 
 const codeBlock = (code: string): string =>
-  `          <pre class="overflow-x-auto whitespace-pre-wrap rounded-card border-thin border-hairline bg-panel p-3.5 font-mono text-label-sm leading-prose text-ink"><code>${htmlEscape(code)}</code></pre>`
+  `          <pre class="overflow-x-auto whitespace-pre-wrap rounded-md border-thin border-code-border bg-code-bg p-4 font-mono text-code text-code-text"><code>${htmlEscape(code)}</code></pre>`
 
 type NavLink = { labelKey: MessageKey; path: string }
 
 const headerLinks: readonly NavLink[] = [
   { labelKey: "header.nav.pricing", path: "/pricing" },
   { labelKey: "header.nav.developers", path: "/developers" },
+  { labelKey: "header.nav.cli", path: "/developers#cli" },
 ]
 
 const footerLinks: readonly NavLink[] = [
@@ -54,40 +55,40 @@ const navLinks = (locale: Locale, dictionary: Messages, links: readonly NavLink[
   links
     .map(
       ({ labelKey, path }) =>
-        `            <a href="${localizedPath(path, locale)}">${text(dictionary, labelKey)}</a>`,
+        `            <a class="text-ink-secondary" href="${localizedPath(path, locale)}">${text(dictionary, labelKey)}</a>`,
     )
     .join("\n")
 
-const siteHeader = (locale: Locale, dictionary: Messages): string => `    <header class="px-5 md:px-10">
+const siteHeader = (locale: Locale, dictionary: Messages): string => `    <header class="border-b-thin border-border bg-surface px-4 md:px-10">
       <div class="mx-auto flex w-full max-w-page flex-wrap items-center justify-between gap-3 py-4">
-        <a class="font-display text-ui font-medium text-ink" href="${localizedPath("/", locale)}">LubanPNG</a>
-        <nav aria-label="${text(dictionary, "header.nav.aria")}" class="flex flex-wrap items-center gap-4 text-ui">
+        <a class="font-display text-ui-lg font-extrabold tracking-heading text-ink" href="${localizedPath("/", locale)}">LubanPNG</a>
+        <nav aria-label="${text(dictionary, "header.nav.aria")}" class="flex flex-wrap items-center gap-5 text-ui font-medium">
 ${navLinks(locale, dictionary, headerLinks)}
         </nav>
       </div>
     </header>`
 
-const siteFooter = (locale: Locale, dictionary: Messages): string => `    <footer class="mt-12 border-t-thin border-hairline px-5 md:mt-24 md:px-10">
-      <div class="mx-auto flex w-full max-w-page flex-col-reverse gap-2.5 py-6 text-label text-ink-secondary md:flex-row md:items-center md:justify-between md:text-ui">
+const siteFooter = (locale: Locale, dictionary: Messages): string => `    <footer class="mt-14 border-t-thin border-border bg-surface px-4 md:mt-24 md:px-10">
+      <div class="mx-auto flex w-full max-w-page flex-col-reverse gap-3 py-6 text-label text-ink-secondary md:flex-row md:items-center md:justify-between md:text-ui">
         <a href="${GITHUB_URL}" rel="noreferrer">${text(dictionary, "footer.source")}</a>
-        <nav aria-label="${text(dictionary, "footer.nav.aria")}" class="flex flex-wrap gap-x-4 gap-y-1">
+        <nav aria-label="${text(dictionary, "footer.nav.aria")}" class="flex flex-wrap gap-x-5 gap-y-1">
 ${navLinks(locale, dictionary, footerLinks)}
         </nav>
       </div>
     </footer>`
 
-const section = (id: string, title: string, body: string): string => `          <section id="${id}" class="flex flex-col gap-3.5">
-            <h2 class="text-heading-sm font-medium text-ink md:text-heading">${title}</h2>
+const section = (id: string, title: string, body: string): string => `          <section id="${id}" class="flex flex-col gap-4">
+            <h2 class="font-display text-heading-sm font-bold tracking-tight text-ink md:text-heading">${title}</h2>
 ${body}
           </section>`
 
 const tableHead = (label: string): string =>
-  `                    <th class="border-t-thin border-hairline py-2.5 pr-4 text-left font-medium text-ink-secondary">${label}</th>`
+  `                    <th class="border-b-thin border-border bg-surface-muted px-4 py-3 text-left font-mono text-label-sm font-semibold text-ink-muted">${label}</th>`
 
 const tableCell = (value: string): string =>
-  `                    <td class="border-t-thin border-hairline py-2.5 pr-4 align-top">${value}</td>`
+  `                    <td class="border-b-thin border-border-subtle px-4 py-3 align-top">${value}</td>`
 
-const dataTable = (headers: readonly string[], rows: readonly (readonly string[])[]): string => `            <div class="overflow-x-auto">
+const dataTable = (headers: readonly string[], rows: readonly (readonly string[])[]): string => `            <div class="overflow-x-auto rounded-md border-thin border-border bg-surface">
               <table class="w-full text-left text-ui">
                 <thead>
                   <tr>
@@ -102,27 +103,32 @@ ${rows
               </table>
             </div>`
 
-const homeMain = (locale: Locale, dictionary: Messages): string => `    <main class="px-5 md:px-10">
-      <div class="mx-auto flex w-full max-w-page flex-col">
-        <section class="flex flex-col gap-3.5 pb-5 pt-9 md:items-center md:gap-5 md:pb-9 md:pt-18 md:text-center">
-          <p class="font-mono tracking-eyebrow text-label-sm text-ink-secondary">${text(dictionary, "home.eyebrow")}</p>
-          <h1 class="max-w-prose font-display text-display-mobile text-balance text-ink md:text-display-hero">${text(dictionary, "home.title")}</h1>
-          <p class="max-w-prose text-body text-pretty text-ink-secondary md:text-lede">${text(dictionary, "meta.home.description")}</p>
+const homeMain = (locale: Locale, dictionary: Messages): string => `    <main class="bg-hero-glow px-4 md:px-10">
+      <div class="mx-auto flex w-full max-w-board flex-col">
+        <section class="flex flex-col gap-3.5 pb-6 pt-8 md:items-center md:gap-4 md:pb-10 md:pt-14 md:text-center">
+          <p class="inline-flex rounded-pill border-thin border-brand-border bg-brand-soft px-3 py-1 text-label-sm font-bold text-brand">${text(dictionary, "home.badge")} · ${text(dictionary, "home.badgeNote")}</p>
+          <h1 class="max-w-prose font-display text-hero-mobile font-extrabold tracking-hero text-balance text-ink md:text-hero">${text(dictionary, "home.title")}</h1>
+          <p class="max-w-lede text-body text-pretty text-ink-secondary">${text(dictionary, "meta.home.description")}</p>
         </section>
-        <section class="grid grid-cols-1 gap-4 pt-8 md:grid-cols-2 md:gap-6 md:pt-16">
-          <section class="flex flex-col gap-4 rounded-card border-thin border-hairline bg-surface p-5 md:p-8">
-            <h2 class="text-heading-sm font-medium text-ink md:text-heading">${text(dictionary, "teaser.api.title")}</h2>
+        <section class="grid grid-cols-1 gap-4 pt-6 md:grid-cols-2 md:gap-6 md:pt-10">
+          <section class="flex flex-col gap-4 rounded-lg border-thin border-border bg-surface p-5 shadow-card md:p-6">
+            <h2 class="font-display text-heading-sm font-bold text-ink md:text-heading">${text(dictionary, "teaser.api.title")}</h2>
 ${codeBlock(uploadSample(SITE_ORIGIN))}
             <p class="text-ui text-ink-secondary">${text(dictionary, "teaser.api.note")}</p>
-            <p><a class="text-ui text-vermilion" href="${localizedPath("/developers", locale)}">${text(dictionary, "teaser.api.docs")}</a></p>
-            <p><a class="text-ui text-vermilion" href="${localizedPath("/developers", locale)}#upscale">${text(dictionary, "teaser.api.upscale")}</a></p>
+            <p><a class="text-ui font-semibold text-brand" href="${localizedPath("/developers", locale)}">${text(dictionary, "teaser.api.docs")}</a></p>
           </section>
-          <section class="flex flex-col gap-4 rounded-card border-thin border-hairline bg-surface p-5 md:p-8">
-            <h2 class="text-heading-sm font-medium text-ink md:text-heading">${text(dictionary, "teaser.cli.title")}</h2>
+          <section class="flex flex-col gap-4 rounded-lg border-thin border-border bg-surface p-5 shadow-card md:p-6">
+            <h2 class="font-display text-heading-sm font-bold text-ink md:text-heading">${text(dictionary, "teaser.cli.title")}</h2>
 ${codeBlock(CLI_INSTALL_COMMAND)}
             <p class="text-ui text-ink-secondary">${text(dictionary, "dev.cli.platforms")}</p>
 ${codeBlock(dictionary["teaser.cli.sample"])}
           </section>
+        </section>
+        <section class="mt-4 flex flex-col gap-3 rounded-lg border-thin border-feature-border bg-feature-gradient p-5 shadow-card md:mt-6 md:p-6">
+          <p class="text-label-sm font-bold text-feature">${text(dictionary, "teaser.upscale.badge")}</p>
+          <h2 class="font-display text-heading-sm font-bold text-ink md:text-heading">${text(dictionary, "teaser.upscale.title")}</h2>
+          <p class="text-ui text-ink-secondary">${text(dictionary, "teaser.upscale.body")}</p>
+          <p><a class="text-ui font-semibold text-feature" href="${localizedPath("/developers", locale)}#upscale">${text(dictionary, "teaser.upscale.link")}</a></p>
         </section>
         <ul class="flex flex-col gap-2 pt-8 text-body text-ink-secondary md:pt-12">
           <li>${text(dictionary, "formats.list")}</li>
@@ -132,35 +138,48 @@ ${codeBlock(dictionary["teaser.cli.sample"])}
       </div>
     </main>`
 
-const planCardHtml = (dictionary: Messages, plan: PlanCard): string => `          <article class="flex flex-col gap-5.5 rounded-card border-thin border-hairline bg-surface p-6 md:p-8">
-            <div class="flex flex-col gap-2">
-              <p class="font-mono tracking-eyebrow text-label text-ink-secondary">${text(dictionary, plan.eyebrowKey)}</p>
-              <p class="font-display text-display-lg leading-none text-ink">${text(dictionary, plan.priceKey)}</p>
-              <p class="text-ui text-ink-secondary">${text(dictionary, plan.descriptionKey)}</p>
+const planCardHtml = (dictionary: Messages, plan: PlanCard): string => `          <article class="flex flex-col gap-5 rounded-lg border-frame border-brand bg-surface p-6 shadow-card md:p-8">
+            <div class="flex items-baseline justify-between gap-4">
+              <p class="text-label-sm font-bold text-brand">${text(dictionary, plan.eyebrowKey)}</p>
+              <p class="font-mono text-price font-extrabold leading-none text-ink">${text(dictionary, plan.priceKey)}</p>
             </div>
+            <p class="text-ui text-ink-secondary">${text(dictionary, plan.descriptionKey)}</p>
             <ul class="flex flex-col gap-3 text-body leading-normal text-ink">
 ${plan.featureKeys.map((key) => `              <li>${text(dictionary, key)}</li>`).join("\n")}
             </ul>
           </article>`
 
-const pricingMain = (locale: Locale, dictionary: Messages): string => `    <main class="px-5 md:px-10">
-      <div class="mx-auto w-full max-w-page">
-        <section class="flex flex-col gap-4 pb-8 pt-10 md:items-center md:pb-12 md:pt-18 md:text-center">
-          <h1 class="font-display text-display-sm text-ink md:text-display-xl">${text(dictionary, "pricing.title")}</h1>
-          <p class="max-w-lede-sm text-body text-pretty text-ink-secondary md:text-lede">${text(dictionary, "pricing.lede")}</p>
+const countingRulesHtml = (locale: Locale, dictionary: Messages): string => `          <section class="flex flex-col gap-5 rounded-lg border-thin border-border bg-surface p-6 shadow-card md:p-8">
+            <h2 class="font-display text-heading-sm font-bold text-ink md:text-heading">${text(dictionary, "pricing.rules.title")}</h2>
+            <ul class="flex flex-col gap-2.5 text-ui">
+${pricingCountingRules
+  .map(
+    (rule) =>
+      `              <li class="flex items-center justify-between gap-3 rounded-sm border-thin border-border bg-surface-subtle px-4 py-3"><span>${text(dictionary, rule.labelKey)}</span><strong class="font-mono">${text(dictionary, rule.countKey)}</strong></li>`,
+  )
+  .join("\n")}
+            </ul>
+            <p class="pt-2 text-label text-ink-secondary">${text(dictionary, "pricing.entry.lead")} ${pricingEntries
+              .map((entry) => `<a class="font-semibold text-brand" href="${localizedPath(entry.to, locale)}">${text(dictionary, entry.key)}</a>`)
+              .join(" · ")}</p>
+          </section>`
+
+const pricingMain = (locale: Locale, dictionary: Messages): string => `    <main class="bg-hero-glow px-4 md:px-10">
+      <div class="mx-auto w-full max-w-board">
+        <section class="flex flex-col gap-3.5 pb-8 pt-8 md:items-center md:pb-12 md:pt-14 md:text-center">
+          <h1 class="font-display text-page-mobile font-extrabold tracking-heading text-ink md:text-page">${text(dictionary, "pricing.title")}</h1>
+          <p class="max-w-lede text-body text-pretty text-ink-secondary">${text(dictionary, "pricing.lede")}</p>
         </section>
-        <div class="mx-auto grid w-full max-w-card grid-cols-1">
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-6">
 ${plans.map((plan) => planCardHtml(dictionary, plan)).join("\n")}
+${countingRulesHtml(locale, dictionary)}
         </div>
-        <p class="pt-4 text-center text-label text-ink-secondary">${text(dictionary, "pricing.entry.lead")} ${pricingEntries
-          .map((entry) => `<a class="text-vermilion" href="${localizedPath(entry.to, locale)}">${text(dictionary, entry.key)}</a>`)
-          .join(" · ")}</p>
-        <section aria-label="${text(dictionary, "pricing.faq.aria")}" class="grid grid-cols-1 gap-6 pt-12 md:grid-cols-3 md:pt-18">
+        <section aria-label="${text(dictionary, "pricing.faq.aria")}" class="grid grid-cols-1 gap-4 pt-12 md:grid-cols-2 md:pt-16 lg:grid-cols-3">
 ${pricingFaqs
   .map(
-    ({ questionKey, answerKey }) => `          <div class="flex flex-col gap-2 border-t-thin border-hairline pt-4.5">
-            <h2 class="text-ui-lg font-medium text-ink">${text(dictionary, questionKey)}</h2>
-            <p class="text-ui leading-prose text-ink-secondary">${text(dictionary, answerKey)}</p>
+    ({ questionKey, answerKey }) => `          <div class="flex flex-col gap-2 rounded-lg border-thin border-border bg-surface p-5 shadow-xs">
+            <h2 class="text-ui-lg font-bold text-ink">${text(dictionary, questionKey)}</h2>
+            <p class="text-ui leading-relaxed text-ink-secondary">${text(dictionary, answerKey)}</p>
           </div>`,
   )
   .join("\n")}
@@ -174,10 +193,10 @@ const developersMain = (dictionary: Messages): string => {
     { labelKey: "dev.step2", sample: statusSample(SITE_ORIGIN) },
     { labelKey: "dev.step3", sample: downloadSample(SITE_ORIGIN) },
   ]
-  return `    <main class="px-5 md:px-10">
-      <div class="mx-auto w-full max-w-page pt-8 md:pt-14">
-        <header class="flex flex-col gap-3.5">
-          <h1 class="font-display text-display-sm text-ink md:text-display-lg">${text(dictionary, "dev.title")}</h1>
+  return `    <main class="px-4 md:px-10">
+      <div class="mx-auto w-full max-w-page pt-8 md:pt-12">
+        <header class="flex flex-col gap-3">
+          <h1 class="font-display text-page-mobile font-extrabold tracking-heading text-ink md:text-page">${text(dictionary, "dev.title")}</h1>
           <p class="max-w-prose text-body text-ink-secondary md:text-body-lg">${text(dictionary, "dev.intro")}</p>
         </header>
         <div class="flex max-w-prose flex-col gap-10 pt-8 md:gap-14">
@@ -190,7 +209,7 @@ ${codeBlock("Authorization: Bearer lp_live_a8f3k2…")}`,
 ${section(
     "quickstart",
     text(dictionary, "dev.section.quickstart"),
-    `            <ol class="flex list-decimal flex-col gap-3 pl-5 text-body text-ink">
+    `            <ol class="flex list-decimal flex-col gap-4 pl-5 text-body text-ink">
 ${steps
   .map(
     ({ labelKey, sample }) => `              <li class="flex flex-col gap-3">
@@ -255,13 +274,13 @@ ${section(
     "agents",
     text(dictionary, "dev.section.agents"),
     `            <p class="text-body text-ink-secondary">${text(dictionary, "dev.agents.body")}</p>
-            <p><a class="text-ui text-vermilion" href="/llms.txt">${text(dictionary, "dev.agents.llms")}</a></p>
-            <p><a class="text-ui text-vermilion" href="/api-doc/openapi.json">${text(dictionary, "dev.agents.openapi")}</a></p>
+            <p><a class="text-ui font-semibold text-brand" href="/llms.txt">${text(dictionary, "dev.agents.llms")}</a></p>
+            <p><a class="text-ui font-semibold text-brand" href="/api-doc/openapi.json">${text(dictionary, "dev.agents.openapi")}</a></p>
 ${dataTable(
   [text(dictionary, "dev.agents.channel"), text(dictionary, "dev.agents.status"), text(dictionary, "dev.agents.note")],
   agentChannelRows.map((row) => [
     mono(text(dictionary, row.channelKey)),
-    `<span class="text-ink-secondary">${text(dictionary, row.statusKey)}</span>`,
+    `<span class="text-success font-semibold">${text(dictionary, row.statusKey)}</span>`,
     `<span class="text-ink-secondary">${text(dictionary, row.noteKey)}</span>`,
   ]),
 )}`,
@@ -281,12 +300,12 @@ ${dataTable(
 ${section(
     "faq",
     text(dictionary, "dev.faq.title"),
-    `            <div class="flex flex-col gap-4">
+    `            <div class="flex flex-col gap-3">
 ${developerFaqs
   .map(
-    ({ questionKey, answerKey }) => `              <div class="flex flex-col gap-2 border-t-thin border-hairline pt-4.5">
-                <h3 class="text-ui-lg font-medium text-ink">${text(dictionary, questionKey)}</h3>
-                <p class="text-ui leading-prose text-ink-secondary">${text(dictionary, answerKey)}</p>
+    ({ questionKey, answerKey }) => `              <div class="flex flex-col gap-2 rounded-md border-thin border-border bg-surface p-5 shadow-xs">
+                <h3 class="text-ui-lg font-bold text-ink">${text(dictionary, questionKey)}</h3>
+                <p class="text-ui leading-relaxed text-ink-secondary">${text(dictionary, answerKey)}</p>
               </div>`,
   )
   .join("\n")}
@@ -297,12 +316,12 @@ ${developerFaqs
     </main>`
 }
 
-const notFoundMain = (locale: Locale, dictionary: Messages): string => `    <main class="px-5 md:px-10">
-      <div class="mx-auto flex w-full max-w-page flex-col items-start gap-4 pt-16 md:pt-24">
-        <p class="font-mono tracking-eyebrow text-label text-ink-secondary">404</p>
-        <h1 class="font-display text-display-sm text-ink md:text-display-md">${text(dictionary, "nf.title")}</h1>
+const notFoundMain = (locale: Locale, dictionary: Messages): string => `    <main class="bg-hero-glow px-4 md:px-10">
+      <div class="mx-auto flex w-full max-w-lede flex-col items-center gap-4 py-16 text-center md:py-24">
+        <p class="font-mono text-notfound font-extrabold leading-none text-brand">404</p>
+        <h1 class="font-display text-page-mobile font-extrabold tracking-heading text-ink md:text-page">${text(dictionary, "nf.title")}</h1>
         <p class="text-body text-ink-secondary">${text(dictionary, "nf.body")}</p>
-        <p><a class="text-ui text-vermilion" href="${localizedPath("/", locale)}">${text(dictionary, "nf.back")}</a></p>
+        <p><a class="text-ui font-semibold text-brand" href="${localizedPath("/", locale)}">${text(dictionary, "nf.back")}</a></p>
       </div>
     </main>`
 

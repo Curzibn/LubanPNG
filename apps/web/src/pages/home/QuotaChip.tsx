@@ -1,4 +1,5 @@
 import { Link } from "react-router"
+import { ArrowRightIcon } from "../../components/icons.tsx"
 import { QuotaRing } from "../../components/QuotaRing.tsx"
 import { useI18n } from "../../i18n/I18nProvider.tsx"
 import { localizedPath } from "../../i18n/locale.ts"
@@ -10,10 +11,10 @@ export const QuotaChip = () => {
   const { locale, t } = useI18n()
   const { me, status } = useSession()
   if (status === "loading") {
-    return <p className="mt-1.5 text-label text-ink-secondary md:mt-2 md:text-ui">{t("quota.loading")}</p>
+    return <p className="mt-1 text-label text-ink-muted">{t("quota.loading")}</p>
   }
   if (!me) {
-    return <p className="mt-1.5 text-label text-ink-secondary md:mt-2 md:text-ui">{t("quota.unavailable")}</p>
+    return <p className="mt-1 text-label text-ink-muted">{t("quota.unavailable")}</p>
   }
   const { limit, remaining } = me.quota
   const anonymous = me.subject !== "account"
@@ -21,28 +22,34 @@ export const QuotaChip = () => {
     ? t("quota.ring.today", { limit, remaining })
     : t("quota.ring.month", { limit, remaining })
   return (
-    <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-label text-ink-secondary md:mt-2 md:gap-3.5 md:text-ui md:text-ink">
-      <span className="flex items-center gap-2 md:gap-2.5 md:rounded-pill md:border-thin md:border-hairline md:bg-paper md:px-3.5 md:py-2">
+    <div className="mt-1 inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 rounded-pill border-thin border-border bg-surface px-3.5 py-1.5 text-label text-ink-secondary shadow-xs">
+      <span className="inline-flex items-center gap-2 tabular-nums">
         <QuotaRing remaining={remaining} limit={limit} label={ringLabel} />
         {anonymous ? (
           <span>
             {t("quota.anon.lead", { limit })}{" "}
-            <strong className="font-medium md:font-bold">{t("quota.anon.strong", { remaining })}</strong>
+            <strong className="font-semibold text-ink">{t("quota.anon.strong", { remaining })}</strong>
           </span>
         ) : (
           <span>
             {t("quota.month.lead")}{" "}
-            <strong className="font-medium md:font-bold">{t("quota.month.strong", { remaining })}</strong>
+            <strong className="font-semibold text-ink">{t("quota.month.strong", { remaining })}</strong>
           </span>
         )}
       </span>
       {anonymous && (
-        <Link
-          to={localizedPath("/login", locale)}
-          className="inline-flex min-h-control items-center px-1 text-vermilion hover:text-vermilion-hover md:min-h-0 md:px-0"
-        >
-          {t("quota.signIn", { count: MONTHLY_QUOTA_AFTER_LOGIN })}
-        </Link>
+        <>
+          <span aria-hidden="true" className="hidden text-border-strong sm:inline">
+            |
+          </span>
+          <Link
+            to={localizedPath("/login", locale)}
+            className="inline-flex min-h-control items-center gap-1 font-semibold text-brand transition-colors hover:text-brand-hover md:min-h-0"
+          >
+            {t("quota.signIn", { count: MONTHLY_QUOTA_AFTER_LOGIN })}
+            <ArrowRightIcon className="size-3.5" />
+          </Link>
+        </>
       )}
     </div>
   )

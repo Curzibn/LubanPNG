@@ -76,7 +76,7 @@ describe("design token guard", () => {
   it("allows token-driven utilities, zero values and runtime percentages", () => {
     expect(
       findViolations(
-        'className="bg-paper text-ink border-hairline border-frame h-control rounded-card text-amber gap-2.5 p-0"',
+        'className="bg-canvas text-ink border-border border-frame h-control rounded-lg text-warning gap-2.5 p-0"',
       ),
     ).toEqual([])
     expect(findViolations("style={{ width: `${ratio}%` }}")).toEqual([])

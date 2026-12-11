@@ -18,11 +18,14 @@ const banned = [
 ]
 
 const copyValues = (locale: OgLocaleCopy): string[] => [
-  locale.mark,
-  locale.eyebrow,
-  locale.headline,
+  locale.headlineLead,
+  locale.headlineAccent,
   locale.lede,
-  ...locale.chips,
+  locale.sampleFile,
+  locale.sampleBefore,
+  locale.sampleAfter,
+  locale.sampleSavings,
+  ...locale.chips.map((chip) => chip.label),
 ]
 
 describe("og copy", () => {
@@ -44,18 +47,20 @@ describe("og copy", () => {
     }
   })
 
-  it("scopes the saving claim to the formats that actually win", () => {
+  it("states the free no-gain-no-charge rule and exposes all five capability chips", () => {
     for (const locale of ogLocales) {
-      expect(locale.lede).toMatch(/收益最大|save the most/)
+      expect(locale.lede).toMatch(/没变小不计次|No gain, no charge/)
+      expect(locale.chips).toHaveLength(5)
     }
   })
 
-  it("keeps the render script reading the copy from this module", () => {
+  it("keeps the render script reading the copy from this module without legacy fonts", () => {
     const source = readFileSync(new URL("./render-og.ts", import.meta.url), "utf8")
     expect(source).toContain('from "./og-copy.ts"')
+    expect(source).not.toContain("ZCOOL")
     for (const locale of ogLocales) {
-      expect(source).not.toContain(locale.eyebrow)
-      expect(source).not.toContain(locale.headline)
+      expect(source).not.toContain(locale.headlineLead)
+      expect(source).not.toContain(locale.headlineAccent)
       expect(source).not.toContain(locale.lede)
     }
   })

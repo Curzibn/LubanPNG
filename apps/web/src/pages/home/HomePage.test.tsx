@@ -106,4 +106,18 @@ describe("home quota guidance", () => {
     expect(html).toContain("1 run left this month")
     expect(html).not.toContain("Join the waitlist")
   })
+
+  it("exposes REST API, CLI, MCP tabs and the 2x/4x upscale highlight card without legacy ruler markup", () => {
+    const zh = renderHome("/", meFor({ remaining: 5 }))
+    expect(zh).toContain("REST API")
+    expect(zh).toContain("CLI")
+    expect(zh).toContain("MCP")
+    expect(zh).toContain("PNG / JPEG 高清放大 2× / 4×")
+    expect(zh).toContain('href="/developers#upscale"')
+    expect(zh).not.toContain("刻度尺")
+
+    const en = renderHome("/en/", meFor({ remaining: 5 }))
+    expect(en).toContain("Upscale PNG &amp; JPEG by 2× or 4×")
+    expect(en).toContain('href="/en/developers#upscale"')
+  })
 })

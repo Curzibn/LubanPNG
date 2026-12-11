@@ -46,4 +46,15 @@ describe("pricing page", () => {
     expect(en).toContain("How are upscales counted?")
     expect(en).toContain("the \u201csmaller output\u201d rule does not apply to it")
   })
+
+  it("renders the counting rules summary card in both languages", () => {
+    const zh = renderPricing("/pricing")
+    expect(zh).toContain("计次规则一目了然")
+    expect(zh).toContain("0 次")
+    expect(zh).toContain("+1 次")
+    const en = renderPricing("/en/pricing")
+    expect(en).toContain("How runs are counted")
+    expect(en).toContain("0 runs")
+    expect(en).toContain("+1 run")
+  })
 })

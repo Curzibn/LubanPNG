@@ -15,18 +15,22 @@ import {
   savingsPercent,
 } from "../../lib/format.ts"
 
-const sourceLabelKeys: Record<TaskSource, MessageKey> = { web: "tasks.source.web", api: "tasks.source.api", cli: "tasks.source.cli" }
+const sourceLabelKeys: Record<TaskSource, MessageKey> = {
+  web: "tasks.source.web",
+  api: "tasks.source.api",
+  cli: "tasks.source.cli",
+}
 
 const statusDot = (task: TaskRecord): string => {
-  if (task.status === "completed" && task.no_gain) return "bg-ink-secondary"
+  if (task.status === "completed" && task.no_gain) return "bg-ink-muted"
   return statusDotByStatus[task.status]
 }
 
 const statusDotByStatus: Record<TaskStatus, string> = {
-  pending: "bg-amber",
-  processing: "bg-amber",
-  completed: "bg-jade",
-  failed: "bg-vermilion",
+  pending: "bg-warning-fill",
+  processing: "bg-warning-fill",
+  completed: "bg-success-fill",
+  failed: "bg-danger",
 }
 
 const statusText = (task: TaskRecord, t: (key: MessageKey, params?: Record<string, string | number>) => string): string => {
@@ -59,14 +63,14 @@ const ActionCell = ({ task }: { task: TaskRecord }) => {
       <a
         href={task.compressed_url}
         download={outputFileName(task.original_name, task.output_format)}
-        className="text-ink transition-colors hover:text-vermilion"
+        className="font-semibold text-brand transition-colors hover:text-brand-hover"
       >
         {t("tasks.download")}
       </a>
     )
   }
-  if (task.status === "failed") return <span className="text-ink-secondary">{t("tasks.free")}</span>
-  if (task.status === "completed") return <span className="text-ink-secondary">{t("tasks.expired")}</span>
+  if (task.status === "failed") return <span className="text-ink-muted">{t("tasks.free")}</span>
+  if (task.status === "completed") return <span className="text-ink-muted">{t("tasks.expired")}</span>
   return null
 }
 
@@ -79,35 +83,45 @@ export const TaskRow = ({ task }: { task: TaskRecord }) => {
   const scale = task.kind === "upscale" && task.status === "completed" ? task.scale : null
   return (
     <tr>
-      <Td className="whitespace-nowrap font-mono text-ink-secondary">{formatUnixRelative(task.created_at, locale)}</Td>
-      <Td className="max-w-sidebar truncate font-mono" title={task.original_name}>
+      <Td className="whitespace-nowrap font-mono tabular-nums text-ink-muted">
+        {formatUnixRelative(task.created_at, locale)}
+      </Td>
+      <Td className="max-w-sidebar truncate font-mono font-medium" title={task.original_name}>
         {task.original_name}
         {task.target_format && (
-          <span className="ml-2 rounded-mark bg-panel px-1.5 py-0.5 text-label-2xs font-semibold text-ink-secondary">
+          <span className="ml-2 rounded-xs bg-brand-soft px-1.5 py-0.5 text-micro font-bold text-brand">
             → {task.target_format.toUpperCase()}
           </span>
         )}
       </Td>
-      <Td className="whitespace-nowrap font-mono text-ink-secondary">
+      <Td className="whitespace-nowrap font-mono tabular-nums text-ink-secondary">
         <SizeCell task={task} />
       </Td>
-      <Td className={cx("whitespace-nowrap font-mono", savings ? "font-semibold text-jade" : "text-ink-secondary")}>
+      <Td className="whitespace-nowrap font-mono tabular-nums">
         {scale !== null ? (
-          <span className="rounded-mark bg-panel px-1.5 py-0.5 text-label-2xs font-semibold text-ink-secondary">
+          <span className="inline-flex rounded-pill border-thin border-feature-border bg-feature-soft px-2 py-0.5 text-micro font-bold text-feature">
             ×{scale === "x2" ? 2 : 4}
           </span>
+        ) : savings !== null ? (
+          <span className="inline-flex rounded-pill border-thin border-success-border bg-success-soft px-2 py-0.5 text-micro font-bold text-success">
+            {savings}
+          </span>
         ) : (
-          (savings ?? "—")
+          <span className="text-ink-muted">—</span>
         )}
       </Td>
-      <Td className="whitespace-nowrap text-ink-secondary">{t(sourceLabelKeys[task.source])}</Td>
       <Td className="whitespace-nowrap">
-        <span className="inline-flex items-center gap-1.5">
+        <span className="inline-flex rounded-xs bg-surface-subtle px-2 py-0.5 text-label-sm font-medium text-ink-secondary">
+          {t(sourceLabelKeys[task.source])}
+        </span>
+      </Td>
+      <Td className="whitespace-nowrap">
+        <span className="inline-flex items-center gap-1.5 text-ink-secondary">
           <span className={cx("size-2 rounded-pill", statusDot(task))} aria-hidden="true" />
           {statusText(task, t)}
         </span>
       </Td>
-      <Td className="whitespace-nowrap">
+      <Td className="whitespace-nowrap text-right">
         <ActionCell task={task} />
       </Td>
     </tr>
@@ -134,10 +148,13 @@ export const TasksCard = ({ retentionHours }: { retentionHours: number }) => {
   }, [t])
 
   return (
-    <section aria-label={t("tasks.aria")} className="flex flex-col gap-4 rounded-card border-thin border-hairline bg-surface p-5 md:p-7">
+    <section
+      aria-label={t("tasks.aria")}
+      className="flex flex-col gap-4 rounded-lg border-thin border-border bg-surface p-5 shadow-card md:p-6"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Eyebrow>{t("tasks.title")}</Eyebrow>
-        <p className="text-label text-ink-secondary">{t("tasks.retention", { hours: retentionHours })}</p>
+        <p className="text-label text-ink-muted">{t("tasks.retention", { hours: retentionHours })}</p>
       </div>
       {error && <Notice tone="error">{error}</Notice>}
       <Table label={t("tasks.tableAria")}>

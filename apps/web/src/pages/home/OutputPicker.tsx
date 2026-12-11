@@ -12,9 +12,9 @@ export const OutputPicker = ({ value, onChange }: { value: OutputChoice; onChang
     return choice === "jpeg" ? `${base} ${t("output.hint.jpeg")}` : base
   }
   return (
-    <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between md:gap-4">
-      <div role="radiogroup" aria-label={t("output.aria")} className="flex flex-wrap items-center gap-2">
-        <span className="mr-1 text-label text-ink-secondary md:text-ui">{t("output.label")}</span>
+    <div className="flex flex-col gap-2.5 px-1.5 pb-1 pt-3 md:flex-row md:items-center md:justify-between md:gap-4 md:px-3 md:pt-3.5">
+      <div role="radiogroup" aria-label={t("output.aria")} className="flex flex-wrap items-center gap-1.5 md:gap-2">
+        <span className="mr-1 text-label font-semibold text-ink-muted">{t("output.label")}</span>
         {choices.map((choice) => {
           const selected = choice === value
           return (
@@ -25,8 +25,10 @@ export const OutputPicker = ({ value, onChange }: { value: OutputChoice; onChang
               aria-checked={selected}
               onClick={() => onChange(choice)}
               className={cx(
-                "inline-flex h-control-xs items-center rounded-pill border-thin px-3.5 font-mono text-label font-semibold transition-colors",
-                selected ? "border-ink bg-ink text-paper" : "border-hairline bg-surface text-ink hover:border-ink",
+                "inline-flex h-control cursor-pointer items-center rounded-sm px-3 font-mono text-label-sm font-semibold transition-colors md:h-control-xs",
+                selected
+                  ? "bg-ink text-surface shadow-xs"
+                  : "bg-surface-subtle text-ink-secondary hover:bg-border hover:text-ink",
               )}
             >
               {choice === "keep" ? t("output.keep") : outputFormatLabel(choice)}
@@ -34,7 +36,7 @@ export const OutputPicker = ({ value, onChange }: { value: OutputChoice; onChang
           )
         })}
       </div>
-      <p className="text-label text-ink-secondary">{hintFor(value)}</p>
+      <p className="text-label text-ink-muted">{hintFor(value)}</p>
     </div>
   )
 }

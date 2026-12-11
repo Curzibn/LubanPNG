@@ -1,10 +1,10 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router"
 import { ErrorCode, errorMessage, isApiError, requestOtp, verifyOtp } from "../../api/client.ts"
 import { usePageMeta } from "../../app/usePageMeta.ts"
 import { Button } from "../../components/Button.tsx"
 import { Container } from "../../components/Container.tsx"
-import { Eyebrow } from "../../components/Eyebrow.tsx"
+import { CheckIcon } from "../../components/icons.tsx"
 import { TextField } from "../../components/TextField.tsx"
 import { useI18n } from "../../i18n/I18nProvider.tsx"
 import { localizedPath } from "../../i18n/locale.ts"
@@ -25,35 +25,39 @@ const safeNextPath = (raw: string | null): string => {
 
 type Step = "email" | "code"
 
-const StepCard = ({
-  active,
-  eyebrow,
-  title,
-  description,
-  children,
-}: {
-  active: boolean
-  eyebrow: string
-  title: string
-  description: ReactNode
-  children: ReactNode
-}) => (
-  <section
-    inert={!active}
-    aria-current={active ? "step" : undefined}
-    className={cx(
-      "flex w-full max-w-card flex-col gap-6 rounded-sheet border-thin bg-surface p-6 transition-opacity md:p-10",
-      active ? "border-hairline" : "border-hairline opacity-muted",
-    )}
-  >
-    <div className="flex flex-col gap-2">
-      <Eyebrow size="sm">{eyebrow}</Eyebrow>
-      <h2 className="font-display text-display-sm text-ink">{title}</h2>
-      <p className="text-ui leading-prose text-ink-secondary">{description}</p>
-    </div>
-    {children}
-  </section>
-)
+const StepIndicator = ({ step }: { step: Step }) => {
+  const { t } = useI18n()
+  const onCode = step === "code"
+  return (
+    <ol aria-label={t("login.stepsAria")} className="flex items-center gap-3 text-label font-semibold">
+      <li aria-current={!onCode ? "step" : undefined} className="inline-flex items-center gap-2">
+        <span
+          className={cx(
+            "inline-flex size-6 items-center justify-center rounded-pill font-mono text-label-sm font-bold",
+            onCode
+              ? "border-thin border-success-border bg-success-soft text-success"
+              : "bg-brand text-surface",
+          )}
+        >
+          {onCode ? <CheckIcon className="size-3.5" /> : "1"}
+        </span>
+        <span className={onCode ? "text-ink-secondary" : "text-brand"}>{t("login.step1Label")}</span>
+      </li>
+      <li aria-hidden="true" className={cx("h-0.5 w-8 rounded-pill", onCode ? "bg-brand" : "bg-border-strong")} />
+      <li aria-current={onCode ? "step" : undefined} className="inline-flex items-center gap-2">
+        <span
+          className={cx(
+            "inline-flex size-6 items-center justify-center rounded-pill font-mono text-label-sm font-bold",
+            onCode ? "bg-brand text-surface" : "bg-surface-subtle text-ink-muted",
+          )}
+        >
+          2
+        </span>
+        <span className={onCode ? "text-brand" : "text-ink-muted"}>{t("login.step2Label")}</span>
+      </li>
+    </ol>
+  )
+}
 
 export const LoginPage = () => {
   const { locale, t } = useI18n()
@@ -141,109 +145,118 @@ export const LoginPage = () => {
   }
 
   return (
-    <Container className="pb-4 pt-10 md:pt-24">
-      <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-start lg:justify-center lg:gap-12">
-        <StepCard
-          active={step === "email"}
-          eyebrow={t("login.step1")}
-          title={t("login.title.email")}
-          description={t("login.desc.email")}
-        >
-          <form onSubmit={handleEmailSubmit} noValidate className="flex flex-col gap-6">
-            <TextField
-              id="login-email"
-              label={t("login.email")}
-              type="email"
-              name="email"
-              autoComplete="email"
-              inputMode="email"
-              placeholder="zibin@example.com"
-              value={email}
-              disabled={sending || step === "code"}
-              error={emailError}
-              onChange={(event) => setEmail(event.target.value)}
-              required
-            />
-            <Button type="submit" variant="ink" size="xl" disabled={sending || step === "code"} className="w-full">
-              {sending ? t("login.sending") : t("login.send")}
-            </Button>
-            <p className="text-label-sm leading-prose text-ink-secondary">
-              {t("login.terms.prefix")}{" "}
-              <Link to={localizedPath("/terms", locale)} className="text-vermilion hover:text-vermilion-hover">
-                {t("login.terms.link")}
-              </Link>{" "}
-              {t("login.terms.and")}{" "}
-              <Link to={localizedPath("/privacy", locale)} className="text-vermilion hover:text-vermilion-hover">
-                {t("login.terms.privacy")}
-              </Link>
-              {t("login.terms.suffix")}
-            </p>
-          </form>
-        </StepCard>
+    <div className="flex flex-1 flex-col justify-center bg-hero-glow">
+      <Container className="py-10 md:py-16">
+        <div className="mx-auto flex w-full max-w-card flex-col items-center gap-6">
+          <StepIndicator step={step} />
 
-        <StepCard
-          active={step === "code"}
-          eyebrow={t("login.step2")}
-          title={t("login.code.title")}
-          description={
-            step === "code" ? (
+          <section className="flex w-full flex-col gap-6 rounded-lg border-thin border-border bg-surface p-6 shadow-hero md:p-8">
+            {step === "email" ? (
               <>
-                {t("login.code.sentPrefix")} <span className="font-mono text-ink">{email}</span>
-                {t("login.code.sentSuffix", { minutes: expiresMinutes })}
+                <div className="flex flex-col gap-1.5">
+                  <h1 className="font-display text-heading-lg font-extrabold tracking-heading text-ink">
+                    {t("login.title.email")}
+                  </h1>
+                  <p className="text-ui leading-relaxed text-ink-secondary">{t("login.desc.email")}</p>
+                </div>
+                <form onSubmit={handleEmailSubmit} noValidate className="flex flex-col gap-5">
+                  <TextField
+                    id="login-email"
+                    label={t("login.email")}
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="name@example.com"
+                    value={email}
+                    disabled={sending}
+                    error={emailError}
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                  />
+                  <Button type="submit" variant="primary" size="lg" disabled={sending} className="w-full">
+                    {sending ? t("login.sending") : t("login.send")}
+                  </Button>
+                  <p className="text-label-sm leading-relaxed text-ink-muted">
+                    {t("login.terms.prefix")}{" "}
+                    <Link to={localizedPath("/terms", locale)} className="font-medium text-brand hover:text-brand-hover">
+                      {t("login.terms.link")}
+                    </Link>{" "}
+                    {t("login.terms.and")}{" "}
+                    <Link to={localizedPath("/privacy", locale)} className="font-medium text-brand hover:text-brand-hover">
+                      {t("login.terms.privacy")}
+                    </Link>
+                    {t("login.terms.suffix")}
+                  </p>
+                </form>
+                <p className="border-t-thin border-border-subtle pt-4 text-label-sm text-ink-muted">
+                  {t("login.benefits")}
+                </p>
               </>
             ) : (
-              t("login.code.idle")
-            )
-          }
-        >
-          <form onSubmit={handleCodeSubmit} className="flex flex-col gap-6">
-            <OtpInput
-              value={code}
-              onChange={(next) => {
-                setCode(next)
-                if (codeError) setCodeError(null)
-              }}
-              onComplete={(complete) => void verify(complete)}
-              disabled={step !== "code" || verifying}
-              autoFocus={step === "code"}
-            />
-            {codeError && (
-              <p role="alert" className="text-label text-vermilion">
-                {codeError}
-              </p>
+              <>
+                <div className="flex flex-col gap-1.5">
+                  <h1 className="font-display text-heading-lg font-extrabold tracking-heading text-ink">
+                    {t("login.code.title")}
+                  </h1>
+                  <p className="text-ui leading-relaxed text-ink-secondary">
+                    {t("login.code.sentPrefix")}{" "}
+                    <span className="font-mono font-semibold text-ink">{email}</span>
+                    {t("login.code.sentSuffix", { minutes: expiresMinutes })}
+                  </p>
+                </div>
+                <form onSubmit={handleCodeSubmit} className="flex flex-col gap-5">
+                  <OtpInput
+                    value={code}
+                    onChange={(next) => {
+                      setCode(next)
+                      if (codeError) setCodeError(null)
+                    }}
+                    onComplete={(complete) => void verify(complete)}
+                    disabled={verifying}
+                    autoFocus
+                  />
+                  {codeError && (
+                    <p role="alert" className="text-label font-medium text-danger">
+                      {codeError}
+                    </p>
+                  )}
+                  <Button type="submit" variant="primary" size="lg" disabled={verifying} className="w-full">
+                    {verifying ? t("login.verifying") : t("login.verify")}
+                  </Button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-label text-ink-secondary">
+                    <span className="inline-flex min-h-control items-center tabular-nums md:min-h-0">
+                      {t("login.noCode")}
+                      <button
+                        type="button"
+                        onClick={() => void sendCode()}
+                        disabled={sending || resendSeconds > 0}
+                        className="cursor-pointer font-semibold text-brand transition-colors hover:text-brand-hover disabled:cursor-default disabled:font-normal disabled:text-ink-muted"
+                      >
+                        {t("login.resend")}
+                      </button>
+                      {resendSeconds > 0 && t("login.resendIn", { seconds: resendSeconds })}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStep("email")
+                        setCode("")
+                        setCodeError(null)
+                      }}
+                      className="inline-flex min-h-control cursor-pointer items-center font-semibold text-brand transition-colors hover:text-brand-hover md:min-h-0"
+                    >
+                      {t("login.changeEmail")}
+                    </button>
+                  </div>
+                </form>
+              </>
             )}
-            <Button type="submit" variant="ink" size="xl" disabled={step !== "code" || verifying} className="w-full">
-              {verifying ? t("login.signingIn") : t("login.signIn")}
-            </Button>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-label text-ink-secondary">
-              <span>
-                {t("login.noCode")}
-                <button
-                  type="button"
-                  onClick={() => void sendCode()}
-                  disabled={sending || resendSeconds > 0}
-                  className="text-vermilion transition-colors hover:text-vermilion-hover disabled:cursor-default disabled:text-ink-secondary"
-                >
-                  {t("login.resend")}
-                </button>
-                {resendSeconds > 0 && t("login.resendIn", { seconds: resendSeconds })}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  setStep("email")
-                  setCode("")
-                  setCodeError(null)
-                }}
-                className="text-vermilion transition-colors hover:text-vermilion-hover"
-              >
-                {t("login.changeEmail")}
-              </button>
-            </div>
-          </form>
-        </StepCard>
-      </div>
-      <p className="pt-8 text-center text-label text-ink-secondary md:pt-10">{t("login.limitNote")}</p>
-    </Container>
+          </section>
+
+          <p className="text-center text-label-sm leading-relaxed text-ink-muted">{t("login.limitNote")}</p>
+        </div>
+      </Container>
+    </div>
   )
 }

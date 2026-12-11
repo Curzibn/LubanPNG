@@ -26,25 +26,25 @@ afterAll(() => {
 })
 
 const chineseRoutes: ReadonlyArray<readonly [string, string]> = [
-  ["/", "免费图片智能压缩"],
-  ["/pricing", "一个额度池，三个入口"],
+  ["/", "在线压缩图片，"],
+  ["/pricing", "一份免费额度，多端共用"],
   ["/developers", "开发者"],
   ["/login", "登录或注册"],
   ["/dashboard", "正在读取账号…"],
   ["/terms", "服务条款"],
   ["/privacy", "隐私政策"],
-  ["/does-not-exist", "这一页不在刨床上"],
+  ["/does-not-exist", "找不到这个页面"],
 ]
 
 const englishRoutes: ReadonlyArray<readonly [string, string]> = [
-  ["/en/", "Smart image compression — free"],
-  ["/en/pricing", "One quota pool, three doors"],
+  ["/en/", "Compress images cleanly, "],
+  ["/en/pricing", "One free quota, everywhere"],
   ["/en/developers", "Developers"],
   ["/en/login", "Sign in or sign up"],
   ["/en/dashboard", "Loading your account…"],
   ["/en/terms", "Terms of Service"],
   ["/en/privacy", "Privacy Policy"],
-  ["/en/does-not-exist", "This page never made it to the bench"],
+  ["/en/does-not-exist", "Page not found"],
 ]
 
 describe("localized rendering", () => {
@@ -61,6 +61,6 @@ describe("localized rendering", () => {
   })
 
   it.each(chineseRoutes)("leaves no English marketing copy on %s", (path) => {
-    expect(render(path)).not.toContain("Smart image compression — free")
+    expect(render(path)).not.toContain("Compress images cleanly")
   })
 })

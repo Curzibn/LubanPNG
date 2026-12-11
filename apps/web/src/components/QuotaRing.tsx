@@ -6,7 +6,7 @@ type Geometry = { viewBox: number; radius: number; strokeWidth: number }
 
 const geometry: Record<RingVariant, Geometry> = {
   chip: { viewBox: 20, radius: 7.5, strokeWidth: 3 },
-  card: { viewBox: 120, radius: 50, strokeWidth: 12 },
+  card: { viewBox: 120, radius: 50, strokeWidth: 11 },
 }
 
 const clampFraction = (remaining: number, limit: number): number => {
@@ -38,26 +38,32 @@ export const QuotaRing = ({
       viewBox={`0 0 ${viewBox} ${viewBox}`}
       role="img"
       aria-label={label}
-      className={cx("shrink-0", variant === "chip" ? "size-4 md:size-4.5" : "size-30", className)}
+      className={cx("shrink-0", variant === "chip" ? "size-4 md:size-4.5" : "size-28", className)}
     >
-      <circle cx={center} cy={center} r={radius} fill="none" strokeWidth={strokeWidth} className="stroke-hairline" />
+      <circle cx={center} cy={center} r={radius} fill="none" strokeWidth={strokeWidth} className="stroke-border" />
       <circle
         cx={center}
         cy={center}
         r={radius}
         fill="none"
         strokeWidth={strokeWidth}
+        strokeLinecap={arc > 0 ? "round" : "butt"}
         strokeDasharray={`${arc} ${circumference}`}
         transform={`rotate(-90 ${center} ${center})`}
-        className="stroke-vermilion"
+        className="stroke-brand"
       />
       {variant === "card" && (
         <>
-          <text x={center} y={56} textAnchor="middle" className="fill-ink font-mono text-heading-lg font-semibold">
+          <text
+            x={center}
+            y={56}
+            textAnchor="middle"
+            className="fill-ink font-mono text-heading-lg font-bold tabular-nums"
+          >
             {remaining}
           </text>
           {caption !== undefined && (
-            <text x={center} y={76} textAnchor="middle" className="fill-ink-secondary font-mono text-label-sm">
+            <text x={center} y={76} textAnchor="middle" className="fill-ink-muted font-mono text-label-sm tabular-nums">
               {caption}
             </text>
           )}

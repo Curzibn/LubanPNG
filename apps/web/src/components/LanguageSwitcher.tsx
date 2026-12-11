@@ -14,7 +14,7 @@ export const LanguageSwitcher = () => {
     <div
       role="group"
       aria-label={t("lang.label")}
-      className="flex items-center gap-0.5 rounded-pill border-thin border-hairline p-0.5"
+      className="inline-flex items-center gap-0.5 rounded-sm bg-surface-subtle p-1"
     >
       {LOCALES.map((item: Locale) => (
         <button
@@ -27,8 +27,8 @@ export const LanguageSwitcher = () => {
             navigate(switchLocaleHref(location.pathname, location.search, location.hash, item))
           }}
           className={cx(
-            "inline-flex h-control-xs items-center rounded-pill px-2.5 text-label-sm font-semibold transition-colors",
-            item === locale ? "bg-ink text-paper" : "text-ink-secondary hover:text-ink",
+            "inline-flex h-control-xs cursor-pointer items-center rounded-xs px-2.5 text-label-sm font-semibold transition-colors",
+            item === locale ? "bg-surface text-ink shadow-xs" : "text-ink-muted hover:text-ink",
           )}
         >
           {t(labelKeys[item])}

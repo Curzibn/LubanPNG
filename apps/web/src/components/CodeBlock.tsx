@@ -1,32 +1,39 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useI18n } from "../i18n/I18nProvider.tsx"
 import { cx } from "../lib/cx.ts"
-import { CopyIcon } from "./icons.tsx"
+import { CheckIcon, CopyIcon } from "./icons.tsx"
 
-export type CodeTone = "night" | "nightInset" | "panel"
+export type CodeTone = "dark" | "light"
 
-const toneClass: Record<CodeTone, string> = {
-  night: "bg-night text-night-text",
-  nightInset: "bg-night-code text-night-text",
-  panel: "bg-panel text-ink",
+const containerTone: Record<CodeTone, string> = {
+  dark: "border-code-border bg-code-bg text-code-text",
+  light: "border-border bg-surface text-ink",
 }
 
-const copyButtonClass: Record<CodeTone, string> = {
-  night: "bg-night text-night-muted hover:text-night-text",
-  nightInset: "bg-night text-night-muted hover:text-night-text",
-  panel: "bg-surface text-ink-secondary hover:text-ink",
+const headerTone: Record<CodeTone, string> = {
+  dark: "border-code-border bg-code-panel text-code-muted",
+  light: "border-border bg-surface-muted text-ink-muted",
+}
+
+const copyTone: Record<CodeTone, string> = {
+  dark: "border-code-border bg-code-action text-code-text hover:bg-code-action-hover",
+  light: "border-border-strong bg-surface text-ink-secondary hover:border-ink hover:text-ink",
 }
 
 export const CodeBlock = ({
   children,
-  tone = "night",
+  tone = "dark",
   className,
   label,
+  headerLeft,
+  footer,
 }: {
   children: ReactNode
   tone?: CodeTone
   className?: string
   label?: string
+  headerLeft?: ReactNode
+  footer?: ReactNode
 }) => {
   const { t } = useI18n()
   const preRef = useRef<HTMLPreElement>(null)
@@ -50,29 +57,27 @@ export const CodeBlock = ({
   }
 
   return (
-    <div className="relative">
-      <pre
-        ref={preRef}
-        aria-label={label}
-        className={cx(
-          "overflow-x-auto whitespace-pre rounded-control px-5 py-4.5 font-mono text-code",
-          toneClass[tone],
-          className,
-        )}
-      >
+    <div className={cx("flex flex-col overflow-hidden rounded-md border-thin shadow-xs", containerTone[tone], className)}>
+      <div className={cx("flex items-center justify-between gap-3 border-b-thin px-4 py-2.5", headerTone[tone])}>
+        <div className="min-w-0 flex-1">
+          {headerLeft ?? (label && <span className="block truncate font-mono text-label-sm">{label}</span>)}
+        </div>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className={cx(
+            "inline-flex h-control-xs shrink-0 cursor-pointer items-center gap-1.5 rounded-xs border-thin px-2.5 text-label-sm font-medium transition-colors",
+            copyTone[tone],
+          )}
+        >
+          {copied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
+          {copied ? t("code.copied") : t("code.copy")}
+        </button>
+      </div>
+      <pre ref={preRef} aria-label={label} className="overflow-x-auto whitespace-pre px-4 py-4 font-mono text-code">
         <code>{children}</code>
       </pre>
-      <button
-        type="button"
-        onClick={handleCopy}
-        className={cx(
-          "absolute right-2 top-2 flex items-center gap-1.5 rounded-control px-2 py-1 text-label",
-          copyButtonClass[tone],
-        )}
-      >
-        <CopyIcon className="size-3.5" />
-        {copied ? t("code.copied") : t("code.copy")}
-      </button>
+      {footer}
     </div>
   )
 }

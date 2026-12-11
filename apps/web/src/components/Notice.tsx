@@ -6,10 +6,10 @@ import { CloseIcon } from "./icons.tsx"
 export type NoticeTone = "warning" | "error" | "info" | "success"
 
 const toneClass: Record<NoticeTone, string> = {
-  warning: "border-amber bg-amber-soft",
-  error: "border-vermilion bg-vermilion-soft",
-  info: "border-hairline bg-panel",
-  success: "border-jade bg-jade-soft",
+  warning: "border-warning-border bg-warning-soft",
+  error: "border-danger-border bg-danger-soft",
+  info: "border-brand-border bg-brand-soft",
+  success: "border-success-border bg-success-soft",
 }
 
 export const Notice = ({
@@ -28,7 +28,7 @@ export const Notice = ({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cx(
-        "flex items-start justify-between gap-3 rounded-control border-thin px-4 py-3 text-ui leading-relaxed text-ink",
+        "flex items-start justify-between gap-3 rounded-md border-thin px-4 py-3 text-ui leading-relaxed text-ink",
         toneClass[tone],
         className,
       )}
@@ -39,7 +39,7 @@ export const Notice = ({
           type="button"
           onClick={onDismiss}
           aria-label={t("notice.close")}
-          className="-mr-1.5 -mt-1 flex size-8 shrink-0 items-center justify-center rounded-control text-ink-secondary transition-colors hover:text-ink"
+          className="-mr-1.5 -mt-1 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-xs text-ink-secondary transition-colors hover:text-ink"
         >
           <CloseIcon className="size-4" />
         </button>

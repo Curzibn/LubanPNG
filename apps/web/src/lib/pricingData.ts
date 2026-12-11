@@ -25,6 +25,19 @@ export const plans: PlanCard[] = [
   },
 ]
 
+export type CountingRule = {
+  labelKey: MessageKey
+  countKey: MessageKey
+  tone: "success" | "neutral" | "feature"
+}
+
+export const pricingCountingRules: ReadonlyArray<CountingRule> = [
+  { labelKey: "pricing.rules.noGain", countKey: "pricing.rules.noGainCount", tone: "success" },
+  { labelKey: "pricing.rules.compress", countKey: "pricing.rules.compressCount", tone: "neutral" },
+  { labelKey: "pricing.rules.convert", countKey: "pricing.rules.convertCount", tone: "neutral" },
+  { labelKey: "pricing.rules.upscale", countKey: "pricing.rules.upscaleCount", tone: "feature" },
+]
+
 export type PricingEntry = {
   key: MessageKey
   to: string
