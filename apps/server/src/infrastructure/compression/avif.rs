@@ -1,6 +1,7 @@
 use crate::config::{AppConfig, AvifSmartConfig};
 use crate::domain::compression::CompressionResult;
 use crate::error::AppResult;
+use crate::infrastructure::compression::marker;
 use crate::infrastructure::compression::quality::meets_floor;
 use crate::infrastructure::compression::CompressionStrategy;
 use async_trait::async_trait;
@@ -12,9 +13,12 @@ pub struct AvifCompressionStrategy;
 #[async_trait]
 impl CompressionStrategy for AvifCompressionStrategy {
     async fn compress(&self, input: &[u8], config: &AppConfig) -> AppResult<CompressionResult> {
+        if marker::has_marker(input, ImageFormat::Avif) {
+            return Ok(CompressionResult::new(input.to_vec(), ImageFormat::Avif));
+        }
         let image = image::load_from_memory(input)?.to_rgba8();
         let data = encode_avif_smart(&image, &config.avif_smart)?;
-        Ok(CompressionResult::new(data, ImageFormat::Avif))
+        marker::finalize_same_format(input, ImageFormat::Avif, data)
     }
 }
 
@@ -96,5 +100,12 @@ pub mod tests {
             result.data.len(),
             original.len()
         );
+        assert!(marker::has_marker(&result.data, ImageFormat::Avif));
+
+        let second = AvifCompressionStrategy
+            .compress(&result.data, &AppConfig::default())
+            .await
+            .unwrap();
+        assert_eq!(second.data, result.data);
     }
 }

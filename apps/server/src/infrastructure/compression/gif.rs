@@ -3,6 +3,7 @@ use crate::domain::compression::CompressionResult;
 use crate::error::{AppError, AppResult};
 use crate::i18n::compression;
 use crate::infrastructure::compression::apng::frame_delay_millis;
+use crate::infrastructure::compression::marker;
 use crate::infrastructure::compression::probe;
 use crate::infrastructure::compression::quantize::{quantize_frames, QuantizeOptions};
 use crate::infrastructure::compression::CompressionStrategy;
@@ -17,10 +18,11 @@ pub struct GifCompressionStrategy;
 #[async_trait]
 impl CompressionStrategy for GifCompressionStrategy {
     async fn compress(&self, input: &[u8], config: &AppConfig) -> AppResult<CompressionResult> {
-        Ok(CompressionResult::new(
-            compress_gif(input, config)?,
-            ImageFormat::Gif,
-        ))
+        if marker::has_marker(input, ImageFormat::Gif) {
+            return Ok(CompressionResult::new(input.to_vec(), ImageFormat::Gif));
+        }
+        let candidate = compress_gif(input, config)?;
+        marker::finalize_same_format(input, ImageFormat::Gif, candidate)
     }
 }
 
@@ -427,5 +429,46 @@ pub mod tests {
         assert_eq!(last.get_pixel(0, 0)[3], 0);
         assert_eq!(last.get_pixel(20, 8)[3], 255);
         assert_eq!(last.get_pixel(2, 8)[3], 0);
+    }
+
+    #[tokio::test]
+    async fn gif_strategy_embeds_marker_and_skips_recompression() {
+        let original = sample_animated_gif(4);
+        let config = AppConfig::default();
+        let first = GifCompressionStrategy
+            .compress(&original, &config)
+            .await
+            .unwrap();
+        assert!(first.data.len() < original.len());
+        assert!(marker::has_marker(&first.data, ImageFormat::Gif));
+        assert_eq!(decode_gif_frames(&first.data).len(), 4);
+
+        let second = GifCompressionStrategy
+            .compress(&first.data, &config)
+            .await
+            .unwrap();
+        assert_eq!(second.data, first.data);
+
+        let mut static_gif = Vec::new();
+        {
+            let palette_256: Vec<u8> = (0..256u16)
+                .flat_map(|i| [(i as u8), (i.wrapping_mul(3) as u8), (i.wrapping_mul(7) as u8)])
+                .collect();
+            let mut encoder = ::gif::Encoder::new(&mut static_gif, 64, 64, &palette_256).unwrap();
+            let pixels = vec![1u8; 64 * 64];
+            let frame = ::gif::Frame::from_indexed_pixels(64, 64, pixels, None);
+            encoder.write_frame(&frame).unwrap();
+        }
+        let static_first = GifCompressionStrategy
+            .compress(&static_gif, &config)
+            .await
+            .unwrap();
+        assert!(static_first.data.len() < static_gif.len());
+        assert!(marker::has_marker(&static_first.data, ImageFormat::Gif));
+        let static_second = GifCompressionStrategy
+            .compress(&static_first.data, &config)
+            .await
+            .unwrap();
+        assert_eq!(static_second.data, static_first.data);
     }
 }

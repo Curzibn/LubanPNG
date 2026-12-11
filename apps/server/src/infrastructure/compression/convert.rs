@@ -3,8 +3,10 @@ use crate::domain::compression::{Background, CompressionResult, ConversionReques
 use crate::error::{AppError, AppResult};
 use crate::i18n::{compression, Lang, Msg};
 use crate::infrastructure::compression::avif::encode_avif_smart;
+use crate::infrastructure::compression::exif;
 use crate::infrastructure::compression::jpeg::encode_jpeg_smart;
 use crate::infrastructure::compression::jpeg_smart::decide_compression_strategy;
+use crate::infrastructure::compression::marker;
 use crate::infrastructure::compression::png_smart::encode_png_smart;
 use crate::infrastructure::compression::probe;
 use crate::infrastructure::compression::webp::encode_webp_smart;
@@ -40,7 +42,14 @@ pub fn convert_image(
             Lang::default(),
         ));
     }
-    let decoded = image::load_from_memory(input)?;
+    let mut decoded = image::load_from_memory(input)?;
+    if source == ImageFormat::Jpeg {
+        if let Some(orientation) =
+            exif::read_jpeg_orientation(input).filter(|&value| (2..=8).contains(&value))
+        {
+            decoded = exif::apply_orientation(decoded, orientation);
+        }
+    }
     let data = match request.target {
         OutputFormat::Jpeg => {
             let mut rgba = decoded.to_rgba8();
@@ -69,7 +78,9 @@ pub fn convert_image(
         OutputFormat::WebP => encode_webp_smart(&decoded.to_rgba8(), &config.webp_smart)?,
         OutputFormat::Avif => encode_avif_smart(&decoded.to_rgba8(), &config.avif_smart)?,
     };
-    Ok(CompressionResult::new(data, request.target.image_format()))
+    let target_format = request.target.image_format();
+    let marked = marker::embed_marker(&data, target_format)?;
+    Ok(CompressionResult::new(marked, target_format))
 }
 
 #[cfg(test)]
@@ -186,6 +197,91 @@ mod tests {
                     .contains("Animated images cannot be converted"));
             }
             Ok(_) => panic!("animated conversion should be refused"),
+        }
+    }
+
+    #[test]
+    fn marked_source_still_converts_and_embeds_target_marker() {
+        let marked_png = marker::embed_marker(&transparent_png(), ImageFormat::Png).unwrap();
+        assert!(marker::has_marker(&marked_png, ImageFormat::Png));
+        let config = AppConfig::default();
+
+        for target in [OutputFormat::WebP, OutputFormat::Avif, OutputFormat::Jpeg] {
+            let background = (target == OutputFormat::Jpeg)
+                .then(|| Background::parse("#ffffff").unwrap());
+            let converted = convert_image(
+                &marked_png,
+                ImageFormat::Png,
+                ConversionRequest { target, background },
+                &config,
+            )
+            .unwrap();
+            assert_eq!(converted.format, target.image_format());
+            assert!(
+                marker::has_marker(&converted.data, target.image_format()),
+                "converted {:?} must carry marker",
+                target
+            );
+            assert_eq!(
+                image::load_from_memory(&converted.data).unwrap().dimensions(),
+                (40, 40)
+            );
+        }
+    }
+
+    #[test]
+    fn oriented_jpeg_conversion_bakes_pixel_orientation() {
+        let mut raw = image::RgbImage::new(48, 24);
+        for (x, y, pixel) in raw.enumerate_pixels_mut() {
+            *pixel = if x < 24 && y < 12 {
+                image::Rgb([230, 20, 20])
+            } else if x >= 24 && y < 12 {
+                image::Rgb([20, 230, 20])
+            } else if x < 24 {
+                image::Rgb([20, 20, 230])
+            } else {
+                image::Rgb([230, 230, 20])
+            };
+        }
+        let config = AppConfig::default();
+
+        for (orientation, expected_dims, expected_top_left_channel) in [
+            (3u8, (48u32, 24u32), [230u8, 230, 20]),
+            (6u8, (24u32, 48u32), [20u8, 20, 230]),
+            (8u8, (24u32, 48u32), [20u8, 230, 20]),
+        ] {
+            let oriented_jpeg = exif::tests::jpeg_with_orientation(&raw, 95, orientation);
+            for target in [OutputFormat::Png, OutputFormat::WebP, OutputFormat::Avif] {
+                let converted = convert_image(
+                    &oriented_jpeg,
+                    ImageFormat::Jpeg,
+                    ConversionRequest {
+                        target,
+                        background: None,
+                    },
+                    &config,
+                )
+                .unwrap();
+                assert!(marker::has_marker(&converted.data, target.image_format()));
+                let decoded = image::load_from_memory(&converted.data).unwrap().to_rgb8();
+                assert_eq!(
+                    decoded.dimensions(),
+                    expected_dims,
+                    "orientation {orientation} -> {:?}",
+                    target
+                );
+                let sample = decoded.get_pixel(4, 4).0;
+                for channel in 0..3 {
+                    let diff = sample[channel].abs_diff(expected_top_left_channel[channel]);
+                    assert!(
+                        diff < 55,
+                        "orientation {orientation} -> {:?} top-left {:?} vs expected {:?}",
+                        target,
+                        sample,
+                        expected_top_left_channel
+                    );
+                }
+            }
         }
     }
 }

@@ -1,9 +1,11 @@
 pub mod apng;
 pub mod avif;
 pub mod convert;
+pub mod exif;
 pub mod gif;
 pub mod jpeg;
 pub mod jpeg_smart;
+pub mod marker;
 pub mod png;
 pub mod png_smart;
 pub mod probe;

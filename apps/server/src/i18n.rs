@@ -516,6 +516,22 @@ pub mod compression {
         CompressionDetail::external("OxiPNG优化失败", "OxiPNG optimization failed", detail)
     }
 
+    pub fn marker_embed(detail: impl std::fmt::Display) -> CompressionDetail {
+        CompressionDetail::external(
+            "写入防重压标识失败",
+            "Failed to embed compression marker",
+            detail,
+        )
+    }
+
+    pub fn exif_embed(detail: impl std::fmt::Display) -> CompressionDetail {
+        CompressionDetail::external(
+            "写入 JPEG 方向信息失败",
+            "Failed to embed JPEG orientation metadata",
+            detail,
+        )
+    }
+
     pub fn ssim_size_mismatch() -> CompressionDetail {
         CompressionDetail::new("图像尺寸不匹配", "Image dimensions do not match")
     }

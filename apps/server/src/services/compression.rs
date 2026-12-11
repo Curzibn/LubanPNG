@@ -5,6 +5,7 @@ use crate::domain::task::{TaskKind, TaskRecord, TaskStatus};
 use crate::error::{AppError, AppResult};
 use crate::i18n::{compression, Lang, Msg};
 use crate::infrastructure::compression::convert::convert_image;
+use crate::infrastructure::compression::marker;
 use crate::infrastructure::compression::probe;
 use crate::infrastructure::compression::CompressionStrategy;
 use crate::infrastructure::storage::{content_type_for_extension, format_extension, ObjectStorage};
@@ -320,33 +321,39 @@ impl CompressionService {
         let input = self.storage.get(&task.input_key).await?;
         let format = detect_format(&input, lang)?;
         let conversion = effective_conversion(format, task.conversion());
-        let strategy = self.strategy(format)?;
-        let config = self.config.clone();
         self.tasks.set_progress(task.id, 30).await?;
 
-        let compression_input = input.clone();
-        let result = tokio::task::spawn_blocking(move || match conversion {
-            Some(request) => convert_image(&compression_input, format, request, &config),
-            None => tokio::runtime::Handle::try_current()
-                .map_err(|_| AppError::compression(compression::runtime_handle()))?
-                .block_on(strategy.compress(&compression_input, &config)),
-        })
-        .await
-        .map_err(|e| AppError::compression(compression::task_execution(e)))??;
+        let original_size = task.original_size.max(0);
+        let (payload, stored_size, output_format) =
+            if conversion.is_none() && marker::has_marker(&input, format) {
+                (input, original_size, format)
+            } else {
+                let strategy = self.strategy(format)?;
+                let config = self.config.clone();
+                let compression_input = input.clone();
+                let result = tokio::task::spawn_blocking(move || match conversion {
+                    Some(request) => convert_image(&compression_input, format, request, &config),
+                    None => tokio::runtime::Handle::try_current()
+                        .map_err(|_| AppError::compression(compression::runtime_handle()))?
+                        .block_on(strategy.compress(&compression_input, &config)),
+                })
+                .await
+                .map_err(|e| AppError::compression(compression::task_execution(e)))??;
+
+                let compressed_size = result.data.len() as i64;
+                let keep_original = conversion.is_none() && compressed_size >= original_size;
+                if keep_original {
+                    (input, original_size, format)
+                } else {
+                    (Bytes::from(result.data), compressed_size, result.format)
+                }
+            };
 
         self.tasks.set_progress(task.id, 70).await?;
         let plan = self
             .identity
             .plan_for_task(&task.subject_type, task.subject_id)
             .await?;
-        let original_size = task.original_size.max(0);
-        let compressed_size = result.data.len() as i64;
-        let keep_original = conversion.is_none() && compressed_size >= original_size;
-        let (payload, stored_size, output_format) = if keep_original {
-            (input, original_size, format)
-        } else {
-            (Bytes::from(result.data), compressed_size, result.format)
-        };
         let billed = stored_size < original_size;
         let extension = format_extension(output_format);
         let output_key = format!("{}/{}{}", plan.output_prefix(), task.id, extension);
